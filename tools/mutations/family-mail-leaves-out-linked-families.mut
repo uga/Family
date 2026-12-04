@@ -1,0 +1,6 @@
+name: a member a linked family shares is not a recipient Family completes
+file: addons/Family_UI/MailAddress.lua
+--- old
+	for _, member in ipairs(UI:EveryMember()) do
+--- new
+	for _, member in ipairs(UI:OurMembers()) do

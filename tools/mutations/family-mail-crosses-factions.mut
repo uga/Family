@@ -1,0 +1,6 @@
+name: a family character of the other side is offered as a recipient
+file: addons/Family_UI/MailAddress.lua
+--- old
+		local sameSide = type(mine) ~= "string" or type(faction) ~= "string" or faction == mine
+--- new
+		local sameSide = true

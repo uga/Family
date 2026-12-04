@@ -1,0 +1,6 @@
+name: the recipient box is not completed when the player leaves it
+file: addons/Family_UI/MailAddress.lua
+--- old
+	recipient:HookScript("OnEditFocusLost", function() MailAddress:Complete() end)
+--- new
+	local _ = recipient

@@ -1,0 +1,259 @@
+-- Family - an alt manager for World of Warcraft Classic
+-- Copyright (C) 2026 Alberto Pittaluga
+--
+-- This program is free software: you can redistribute it and/or modify it under the
+-- terms of the GNU General Public License as published by the Free Software
+-- Foundation, either version 3 of the License, or (at your option) any later version.
+-- See the LICENSE file at the root of this repository.
+
+-- Addressing a letter to one of the family (backlog 116).
+--
+-- Alberto's request, 2026-12-03: *whenever we send a mail to a char in family, the char name is
+-- automatically completed with its realm name (and if you have more characters with the same name
+-- on n different realms, the systems shows you them all and asks you to choose)*, and the
+-- three-second dialog the send window puts up before a letter to anybody but your own character on
+-- your own realm is not shown for one of the family.
+--
+-- **What was read on Classic Era 2026-12-03, and what this stands on.** A bare name is sent to the
+-- character of that name on the sender's realm. `Name-Realm`, the realm as the client spells it
+-- with its space, delivers. The dialog appears for a full `Name-Realm` too, and it does not appear
+-- when `SendMail` is called directly - so it belongs to the window's Send button, not to the
+-- server. And the window sets the gold typed into it only when Send is pressed: with one gold
+-- typed, `GetSendMailMoney` answered nought. So a send of Family's own sets the gold, by the
+-- choice the player made between sending it and asking it on delivery, before it calls `SendMail`.
+--
+-- **Only for the family.** A recipient Family does not hold as one of its own or as a member a
+-- linked family shares goes to the window's own Send, dialog and all: that dialog is there for
+-- letters to strangers and it is not Family's to take away from them.
+
+local _, UI = ...
+
+local Family = _G.Family
+
+local MailAddress = {}
+UI.MailAddress = MailAddress
+
+-- Capitals folded in every alphabet the shipped languages use, not only ASCII (L-036): a name
+-- the game spells *Élodie* or *Ярослав* is typed in lower case as readily as *Pippo* is.
+local function lower(text) return type(text) == "string" and Family.Fold(text) or "" end
+
+local function trim(text)
+	if type(text) ~= "string" then return "" end
+	return (text:gsub("^%s+", ""):gsub("%s+$", ""))
+end
+
+local function myRealm() return (Family:TryCall(GetRealmName)) end
+
+-- What a character is addressed as from here: the bare name on this realm, and the name and the
+-- realm as the client spells it everywhere else.
+local function addressOf(name, realm)
+	if not realm or realm == "" or lower(realm) == lower(myRealm()) then return name end
+	return name .. "-" .. realm
+end
+
+-- Every family character a letter could go to, ours and those a linked family shares: by name,
+-- with the realm they are on. A character of the other faction is left out, because the post does
+-- not cross between them; one whose faction is not known is kept.
+function MailAddress:Characters()
+	local mine = Family:TryCall(UnitFactionGroup, "player")
+	local found, seen = {}, {}
+
+	for _, member in ipairs(UI:EveryMember()) do
+		local meta = member.meta or {}
+		local name, realm = meta.name, meta.realm
+		local faction = meta.faction
+		local sameSide = type(mine) ~= "string" or type(faction) ~= "string" or faction == mine
+
+		if type(name) == "string" and name ~= "" and sameSide then
+			local address = addressOf(name, realm)
+			if not seen[lower(address)] then
+				seen[lower(address)] = true
+				found[#found + 1] = { name = name, realm = realm, address = address }
+			end
+		end
+	end
+
+	table.sort(found, function(a, b) return lower(a.address) < lower(b.address) end)
+	return found
+end
+
+-- The family characters a typed recipient can mean. A bare name is every one of that name; a name
+-- with a realm is that one character or nobody.
+function MailAddress:Candidates(typed)
+	typed = trim(typed)
+	if typed == "" then return {} end
+
+	local name, realm = typed:match("^([^%-]+)%-(.+)$")
+	local matches = {}
+
+	for _, character in ipairs(self:Characters()) do
+		if name then
+			if lower(character.name) == lower(name)
+				and lower(addressOf(character.name, character.realm)) == lower(addressOf(name, realm)) then
+				matches[#matches + 1] = character
+			end
+		elseif lower(character.name) == lower(typed) then
+			matches[#matches + 1] = character
+		end
+	end
+
+	return matches
+end
+
+--------------------------------------------------------------------------------------------
+-- The choice, when one name is several characters
+--------------------------------------------------------------------------------------------
+
+local menu
+
+local function box() return _G.SendMailNameEditBox end
+
+function MailAddress:HideChoice()
+	if menu then menu:Hide() end
+end
+
+-- One row a character, under the recipient box: the name and the realm, the way it will be sent.
+-- No sentence of Family's own, so nothing here is waiting on a translator.
+function MailAddress:OfferChoice(candidates)
+	local recipient = box()
+	if not recipient then return false end
+
+	if not menu then
+		menu = CreateFrame("Frame", nil, recipient)
+		menu:SetFrameStrata("DIALOG")
+		menu.rows = {}
+	end
+
+	for index, character in ipairs(candidates) do
+		local row = menu.rows[index]
+		if not row then
+			row = CreateFrame("Button", nil, menu)
+			row:SetSize(200, 18)
+			row:SetPoint("TOPLEFT", menu, "TOPLEFT", 0, -18 * (index - 1))
+			row.label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+			row.label:SetPoint("LEFT", row, "LEFT", 4, 0)
+			row:RegisterForClicks("LeftButtonUp")
+			row:SetScript("OnClick", function(self)
+				local chosen = box()
+				if chosen and self.address then chosen:SetText(self.address) end
+				MailAddress:HideChoice()
+			end)
+			menu.rows[index] = row
+		end
+		row.address = character.address
+		row.label:SetText(character.address)
+		row:Show()
+	end
+
+	for index = #candidates + 1, #menu.rows do menu.rows[index]:Hide() end
+
+	menu:SetSize(200, 18 * #candidates)
+	menu:ClearAllPoints()
+	-- Under the box the client sized, edge to edge (L-073).
+	menu:SetPoint("TOPLEFT", recipient, "BOTTOMLEFT", 0, -2)
+	menu:Show()
+	return true
+end
+
+function MailAddress:ChoiceShown()
+	return menu ~= nil and menu:IsShown() and true or false
+end
+
+--------------------------------------------------------------------------------------------
+-- Completing the box
+--------------------------------------------------------------------------------------------
+
+-- Run as the player leaves the recipient box. One character of that name: the box becomes its
+-- address. Several: they are offered and nothing is chosen for the player. None, or a name that
+-- already carries its realm: the box is left as it was typed.
+function MailAddress:Complete()
+	local recipient = box()
+	if not recipient then return nil end
+
+	local typed = trim(recipient:GetText())
+	if typed == "" or typed:find("-", 1, true) then return nil end
+
+	local candidates = self:Candidates(typed)
+	if #candidates == 1 then
+		recipient:SetText(candidates[1].address)
+		self:HideChoice()
+		return candidates[1].address
+	elseif #candidates > 1 then
+		self:OfferChoice(candidates)
+	end
+	return nil
+end
+
+--------------------------------------------------------------------------------------------
+-- Sending
+--------------------------------------------------------------------------------------------
+
+-- Sends the letter in the window when its recipient is one character of the family, and answers
+-- whether it did. Anything it cannot do the way the window would - no subject, a text box it cannot
+-- read, a money call missing - answers false, and the window's own Send takes the letter.
+function MailAddress:Send()
+	local recipient = box()
+	if not recipient then return false end
+
+	local candidates = self:Candidates(recipient:GetText())
+	if #candidates > 1 then
+		-- Which one is the player's to say; sending to either would be choosing for them.
+		self:OfferChoice(candidates)
+		return true
+	end
+	if #candidates ~= 1 then return false end
+
+	local subjectBox, body = _G.SendMailSubjectEditBox, _G.MailEditBox
+	if not subjectBox or not body or type(body.GetInputText) ~= "function" then return false end
+
+	local subject = trim(subjectBox:GetText())
+	if subject == "" then return false end
+
+	local copper = 0
+	if _G.SendMailMoney then
+		if type(_G.MoneyInputFrame_GetCopper) ~= "function" then return false end
+		copper = tonumber((Family:TryCall(_G.MoneyInputFrame_GetCopper, _G.SendMailMoney))) or 0
+	end
+
+	if copper > 0 then
+		local onDelivery = _G.SendMailCODButton and _G.SendMailCODButton:GetChecked()
+		local set = onDelivery and _G.SetSendMailCOD or _G.SetSendMailMoney
+		if type(set) ~= "function" then return false end
+		set(copper)
+	end
+
+	recipient:SetText(candidates[1].address)
+	self:HideChoice()
+	_G.SendMail(candidates[1].address, subject, (body:GetInputText()) or "")
+	return true
+end
+
+--------------------------------------------------------------------------------------------
+
+local installed = false
+
+-- Put on the window's own controls the first time a mailbox opens, because they are the client's
+-- and are there by then. The Send button keeps its own handler for every letter that is not one of
+-- the family's.
+function MailAddress:Install()
+	if installed then return true end
+
+	local recipient, send = box(), _G.SendMailMailButton
+	if not recipient or not send or type(_G.SendMail) ~= "function" then return false end
+
+	recipient:HookScript("OnEditFocusLost", function() MailAddress:Complete() end)
+
+	local original = send:GetScript("OnClick")
+	send:SetScript("OnClick", function(self, ...)
+		if MailAddress:Send() then return end
+		if original then return original(self, ...) end
+	end)
+
+	installed = true
+	return true
+end
+
+Family:OnDatabaseReady("ui.mailaddress", function()
+	Family:RegisterEvent("MAIL_SHOW", "ui.mailaddress", function() MailAddress:Install() end)
+	Family:RegisterEvent("MAIL_CLOSED", "ui.mailaddress", function() MailAddress:HideChoice() end)
+end)

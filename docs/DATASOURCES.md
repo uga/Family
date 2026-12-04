@@ -1553,6 +1553,31 @@ clients. `Mail:Scan` does not depend on them - a letter the post did not hold is
 is matched there - and uses the hour only as how long a letter still missing is believed to be
 coming (backlog 115).
 
+### The send window's Send, and what it does besides sending, read 2026-12-03
+
+All on **Classic Era**, from Alberto, on his machine with its addons (backlog 116):
+
+- A bare name is sent to the character of that name on the sender's realm. `Pippo-Mirage Raceway`,
+  the realm as the client spells it with its space, delivers; the form without the space was not
+  tried.
+- The window's Send puts up a dialog with a three-second wait for a recipient who is not the
+  player's own character on the same realm - Alberto's reading of when it appears - and it appears
+  for a full `Name-Realm` too.
+- With `hooksecurefunc("StaticPopup_Show", ...)` armed, the dialog printed nothing: it is not shown
+  through that global. Which frame it is remains unread.
+- `SendMail(name, subject, body)` called directly sends with **no dialog**.
+- With one gold typed and Send not pressed, `GetSendMailMoney()` and `GetSendMailCOD()` answer
+  **0**: the window sets the gold only at Send. `MoneyInputFrame_GetCopper(SendMailMoney)` answers
+  **10000**, `SendMailSendMoneyButton:GetChecked()` true and `SendMailCODButton:GetChecked()` false;
+  `SetSendMailMoney` and `SetSendMailCOD` are functions.
+- The letter's text is in `MailEditBox`, read with `GetInputText`; `SendMailBodyEditBox` is nil.
+- `SendMailNameEditBox.autoCompleteParams` is `{ 6, 8 }`: the box completes guildmates (2) and
+  friends (4) and leaves out Battle.net friends (8). Era has no flag for the account's own
+  characters.
+
+Not read: Burning Crusade and Mists, where `MailAddress.lua` asks for every piece by name and
+leaves the letter to the window's Send where one is missing.
+
 ### Things made by using an item, measured 2026-08-31
 
 Refined Deeprock Salt is on nobody's recipe list. It comes out of a **Salt Shaker**, an item

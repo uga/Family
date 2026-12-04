@@ -33,6 +33,7 @@ Broker.lua
 PriceAudit.lua
 Extras.lua
 MailReport.lua
+MailAddress.lua
 Options.lua
 About.lua
 Auctions.lua

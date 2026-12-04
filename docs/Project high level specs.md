@@ -651,6 +651,16 @@ post until it arrives or the hour is over, whichever is first. A send that the s
 refuses is never recorded at all: the record is written when the game confirms the send, not
 when the button is pressed.
 
+**A letter to one of the family is addressed and sent by Family.** Typing a family character's
+name in the send window's recipient box and leaving the box completes it with that character's
+realm, as the game spells it; where one name is several family characters, all of them are offered
+under the box and the player chooses. The family is the player's own characters and the members a
+linked family shares, on the player's side only, because the post does not cross factions. Send then
+sends a family letter through the game's own call, with the gold or the cash on delivery typed in
+the window set first, so the window's three-second question about a recipient the player may not
+know is not asked about one of the family. A letter to anybody else, or one Family cannot send the
+way the window would - with no subject, for instance - is left to the window's own Send.
+
 **Taking mail updates the record immediately**, including taking only some of it. The
 mailbox scan runs on every change while the box is open and once more as it closes, so a
 member who empties three letters out of eight is recorded as having five, not as having

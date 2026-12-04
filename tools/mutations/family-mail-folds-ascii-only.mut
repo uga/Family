@@ -1,0 +1,6 @@
+name: a typed recipient is folded in ASCII only
+file: addons/Family_UI/MailAddress.lua
+--- old
+local function lower(text) return type(text) == "string" and Family.Fold(text) or "" end
+--- new
+local function lower(text) return type(text) == "string" and text:lower() or "" end

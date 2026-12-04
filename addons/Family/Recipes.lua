@@ -155,6 +155,10 @@ local function fold(text)
 	return table.concat(out)
 end
 
+-- Lent to anything else comparing text the game supplies without regard to capitals: a typed
+-- recipient against the family's names, in the mail window (`Family_UI/MailAddress.lua`).
+Family.Fold = fold
+
 -- Which spell a recipe item teaches, from the client's own tables.
 --
 -- The name test below is the fallback and was the only test. It compares the item's name

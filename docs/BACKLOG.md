@@ -7875,7 +7875,7 @@ it an hour later*. Five mutations, `a-letter-*.mut`, all caught. Specification �
 
 ---
 
-## 116. Address a letter to one of the family by name alone, without the wait — OPEN 2026-11-20
+## 116. A letter to one of the family on another realm is addressed with that realm — DONE 2026-12-03, not yet seen in game
 
 **Asked by Alberto 2026-11-20:** *when sending mail to a family member, typing its name at the
 mailbox will automatically find the Name-Server of the characters from the same family, and
@@ -7885,3 +7885,98 @@ etc...*
 Not started. Before building: on each client, what the send box accepts and completes already,
 which dialog the wait belongs to and whether an addon may answer it, read from the client rather
 than assumed (L-020, L-026).
+
+**Read 2026-12-03 on Classic Era, on Alberto's machine with its addons:** something already
+completes his characters' names in the send box, and he does not know what. `issecurevariable`
+answers `true nil` for `AutoComplete_Update`, `GetAutoCompleteResults`, `SendMailFrame_Update`,
+`SendMailNameEditBox` and `SendMail`, so nothing replaced those globals. Of the 55 addons loaded,
+Postal is the one built around the mailbox; whether it, another addon or the client itself
+completes the names is not settled, and the control is the same box with Postal switched off.
+Alberto then switched Postal off, on Era: the names are still completed, so it is not Postal.
+`SendMailNameEditBox.autoCompleteParams` on Era answers `{ 6, 8 }`, and the client's constants are
+`IN_GROUP 1`, `IN_GUILD 2`, `FRIEND 4`, `BNET 8`, `INTERACTED_WITH 16`, `ONLINE 32`: the box
+completes guildmates and friends (6) and leaves out Battle.net friends (8). Era has no flag for the
+account's own characters. So the client completes one of Alberto's characters when it is a guildmate
+or a friend of the one playing, and one in neither should not complete - the reading that would
+show it is a character outside the guild and the friends list, typed in the box.
+
+**The request restated by Alberto 2026-12-03, after looking again:** *The issue is not about name
+autocomplete. The issue is about sending mail to a character on another Realm. Supposed you have a
+character <otherrealm><pippo> (either your alt, or a wf member) whan you send mail, if you write just
+<pippo> the system does NOT autocomplete <otherrealm>, and tries to send mail to <pippo> on YOUR
+realm, but before doing it it posts a 3s warning asking are you sure? You might know know this
+character. What we want is that whenever we send a mail to a char in family, the char name is
+automatically completed with its realm name (and if you have more characters with the same name on
+n different realms, the systems shows you them all and asks you to choose) This way the mail will be
+sent with a full qualified name, and the dialog will not pop up*
+
+So the readings above about guild and friends completion answer a question this entry no longer
+asks. What it does need before building: the spelling of `Name-Realm` the Era send box accepts for
+a realm whose name has a space (as the client spells it, or without the space as a member key
+does), read from a letter that went through.
+
+**The dialog itself is not read, and no longer needs to be.** Alberto ran the two `StaticPopup1..4`
+lines while sending, on Era 2026-12-03, and they printed nothing. That is not a negative finding
+about the dialog: it says either that no `StaticPopup1` to `4` was shown, or that the line never
+ran while the dialog was up, and nothing here tells the two apart. The feature avoids the dialog
+by addressing the letter in full, so which frame it is matters only if that turns out not to.
+
+**It does turn out not to.** Alberto, Era 2026-12-03: *Even if I write the full name+realm the popup
+comes up. I suspect blizzard shows the popup whenever the char is not one alt of yours on the same
+server. The feat then is: can we autocomplete the realmnames for all family members AND avoid the 3
+sec dialog.* So the entry is two things: the realm completed for every family member, and the
+dialog not shown for one. The second needs two readings: which dialog it is (a hook on
+`StaticPopup_Show`, armed before pressing Send), and whether `SendMail` called directly, as Postal
+and Family's own send watcher see it, shows it at all.
+
+**The spelling, read on Era 2026-12-03:** *Pippo-Mirage Raceway works* - the realm as the client
+spells it, with its space, delivers. Whether the form without the space also does was not said.
+
+**Both readings, Era 2026-12-03, from Alberto:**
+1. With `hooksecurefunc("StaticPopup_Show", …)` armed, sending to a family character on another
+   realm printed only `function` (the type check) and no `popup:` line. So the dialog is not shown
+   through the global `StaticPopup_Show`; what it is remains unread, and nothing below needs it.
+2. `/run SendMail("<name>-<realm with its space>","Family test","")` sent the letter **with no
+   dialog**. So the wait belongs to the send window's button, not to the server or to `SendMail`.
+
+Which makes the second half buildable: for a family recipient, Family sends the letter itself
+through `SendMail`. What the button does besides calling it - money and cash on delivery typed in
+the window - is the next reading, because a letter sent without the gold the player typed is worse
+than a dialog.
+
+**Read on Era 2026-12-03, one gold typed in the money box and Send not pressed:**
+`MoneyInputFrame_GetCopper` function, `SendMailMoney` table, `SendMailSendMoneyButton` table,
+`SendMailCODButton` table, `SendMailSubjectEditBox` table, `SendMailBodyEditBox` **nil**,
+`GetSendMailMoney()` **0**, `GetSendMailCOD()` 0. So the typed gold is not set until the button sets
+it, and a send of Family's own has to set it - by the radio the player chose - before calling
+`SendMail`. The letter's text is in a box of another name on Era, not yet read.
+
+
+**Built 2026-12-03** (`addons/Family_UI/MailAddress.lua`, decision row of that date). Leaving the
+recipient box completes a bare name that is one family character - ours or a linked family's, on
+the player's side - with its realm; several of one name are offered in a menu under the box. Send,
+for a family recipient with a subject, sets the typed gold or cash on delivery and calls
+`SendMail` itself; anything else goes to the window's own Send. Names are compared with
+`Family.Fold`, lent from `Recipes.lua` (L-036). Fifteen checks in the section *a letter addressed to
+one of the family*, nine mutations `family-mail-*.mut`, all caught. Specification §5 says so.
+
+**To see in the game, on Era:** that the window clears after Family's send as after its own, and
+that pressing Send twice quickly does not send two letters - neither of which the harness can say.
+
+---
+
+## 117. Shift-click an item in Family to put its link in chat — OPEN 2026-11-30
+
+**Asked by Alberto 2026-11-30:** *allow items to be automatically linked in chat directly from the
+Family interface using Shift + click.*
+
+**What exists, read 2026-11-30.** Family's own item buttons answer only CTRL-ALT, through
+`UI:FamilyListFromClick` (`addons/Family_UI/Contents.lua`, the slot's `OnClick`); they never call
+`HandleModifiedItemClick`, so the game's own Shift-click does nothing on them. `ChatEdit_InsertLink`
+was seen present on Mists only (`ItemClick.lua`, 2026-09-12); Era and Burning Crusade are unread.
+A slot can hold a bare `|Hitem:<id>|h[]|h` built from an id, which is not a link the chat would
+send.
+
+Before building: which panels draw an item (enumerated from the code, not from memory, L-204);
+for each, whether it holds a full link or only an id; and on each client, whether
+`ChatEdit_InsertLink` is there and accepts a link while the chat box is open.

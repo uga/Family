@@ -2289,7 +2289,7 @@ local UI_FILES = { "Window.lua", "MemberPicker.lua", "ChoicePicker.lua", "Member
 	"Summary.lua", "Talents.lua",
 	"Contents.lua", "Professions.lua", "Character.lua", "Quests.lua",
 	"Wide.lua", "Guild.lua",
-	"Broker.lua", "PriceAudit.lua", "Extras.lua", "MailReport.lua", "Options.lua", "About.lua", "Auctions.lua", "ItemClick.lua",
+	"Broker.lua", "PriceAudit.lua", "Extras.lua", "MailReport.lua", "MailAddress.lua", "Options.lua", "About.lua", "Auctions.lua", "ItemClick.lua",
 	"Slash.lua" }
 
 for _, file in ipairs(UI_FILES) do
@@ -21740,6 +21740,170 @@ print("mail posted to another member")
 	Family.currentMember = wasPlaying
 	Family.Database:Forget(back)
 	Family.Database:Forget(mailman)
+end)()
+
+--------------------------------------------------------------------------------------------
+-- A letter addressed to one of the family (backlog 116)
+--
+-- Read on Classic Era 2026-12-03: the send window's Send puts up a three-second dialog for any
+-- recipient but your own character on your own realm, a full `Name-Realm` included; `SendMail`
+-- called directly does not; and the gold typed into the window is not set until Send sets it. So
+-- Family completes the realm for a family character, offers a choice where one name is several,
+-- and sends a family letter itself with the gold set first. The window's controls are doubles
+-- with the shapes those readings answered, and every call they take is recorded.
+--------------------------------------------------------------------------------------------
+
+print()
+print("a letter addressed to one of the family")
+
+;(function()
+	local held = {
+		SendMail = SendMail, SetSendMailMoney = SetSendMailMoney, SetSendMailCOD = SetSendMailCOD,
+		MoneyInputFrame_GetCopper = MoneyInputFrame_GetCopper, UnitFactionGroup = UnitFactionGroup,
+	}
+
+	-- Played on the Alliance, said here: the harness has been Horde since an earlier section, and
+	-- which side the post reaches is half of what is being asked.
+	UnitFactionGroup = function(unit)
+		if unit == "player" then return "Alliance" end
+		return held.UnitFactionGroup(unit)
+	end
+
+	local recipient = CreateFrame("EditBox", "SendMailNameEditBox")
+	local subject = CreateFrame("EditBox", "SendMailSubjectEditBox")
+	local body = CreateFrame("Frame", "MailEditBox")
+	body.GetInputText = function() return "some words" end
+	local money = CreateFrame("Frame", "SendMailMoney")
+	money.copper = 0
+	local sendMoney = CreateFrame("CheckButton", "SendMailSendMoneyButton")
+	local onDelivery = CreateFrame("CheckButton", "SendMailCODButton")
+	sendMoney:SetChecked(true)
+	onDelivery:SetChecked(false)
+	local button = CreateFrame("Button", "SendMailMailButton")
+
+	-- What the window's own Send did, and what Family did instead.
+	local windowSent, sent, moneySet, codSet = 0, {}, {}, {}
+	button:SetScript("OnClick", function() windowSent = windowSent + 1 end)
+	MoneyInputFrame_GetCopper = function(frame) return frame.copper or 0 end
+	SetSendMailMoney = function(copper) moneySet[#moneySet + 1] = copper end
+	SetSendMailCOD = function(copper) codSet[#codSet + 1] = copper end
+	SendMail = function(to, title, text)
+		sent[#sent + 1] = { to = to, subject = title, body = text }
+		return held.SendMail(to, title, text)
+	end
+
+	-- Ours on another realm, two of one name, one of the other side, one spelt in Cyrillic, and
+	-- one a linked family shares.
+	local made = {
+		["Pippo-MirageRaceway"] = { name = "Pippo", realm = "Mirage Raceway", faction = "Alliance" },
+		["Gina-MirageRaceway"] = { name = "Gina", realm = "Mirage Raceway", faction = "Alliance" },
+		["Gina-Spineshatter"] = { name = "Gina", realm = "Spineshatter", faction = "Alliance" },
+		["Ostile-MirageRaceway"] = { name = "Ostile", realm = "Mirage Raceway", faction = "Horde" },
+		["Ярослав-MirageRaceway"] = { name = "Ярослав", realm = "Mirage Raceway", faction = "Alliance" },
+	}
+	for key, meta in pairs(made) do Family.Database:SetMeta(key, meta) end
+
+	local wasEnabled = Family.Wide:Enabled()
+	Family.Wide:SetEnabled(true)
+	Family.Wide:Links()["mailtest"] = { members = {
+		["Zia-NethergardeKeep"] = { meta = { name = "Zia", realm = "Nethergarde Keep",
+			faction = "Alliance" } },
+	} }
+
+	fire("MAIL_SHOW")
+
+	local function leave(typed)
+		recipient:SetText(typed)
+		local lost = recipient:GetScript("OnEditFocusLost")
+		if lost then lost(recipient) end
+		return recipient:GetText()
+	end
+
+	check("the mail window's recipient box is watched once a mailbox has opened",
+		recipient:GetScript("OnEditFocusLost") ~= nil)
+
+	check("a bare name that is one family character elsewhere gets its realm as the client spells it",
+		leave("pippo") == "Pippo-Mirage Raceway", tostring(recipient:GetText()))
+	check("and so does one a linked family shares",
+		leave("zia") == "Zia-Nethergarde Keep", tostring(recipient:GetText()))
+	-- Я folds across a lead byte, which only a capital from that half of the alphabet reaches.
+	check("and one whose name begins with a Cyrillic capital, typed in lower case",
+		leave("ярослав") == "Ярослав-Mirage Raceway", tostring(recipient:GetText()))
+	check("while one on the other side, whom the post does not reach, is left as typed",
+		leave("ostile") == "ostile", tostring(recipient:GetText()))
+	check("and so is a stranger", leave("Bob") == "Bob", tostring(recipient:GetText()))
+
+	-- **Two of one name: the player chooses.**
+	check("a name two family characters share is left as typed",
+		leave("gina") == "gina", tostring(recipient:GetText()))
+	local shown = {}
+	for _, f in ipairs(frames) do
+		if f.address and f.label and f:IsShown() then shown[#shown + 1] = f end
+	end
+	table.sort(shown, function(a, b) return a.address < b.address end)
+	check("and both are offered under the box, each with its realm",
+		#shown == 2 and shown[1].address == "Gina-Mirage Raceway"
+			and shown[2].address == "Gina-Spineshatter",
+		#shown .. " offered")
+	if shown[2] then fireClick(shown[2], "LeftButton") end
+	check("and choosing one puts it in the box and puts the choice away",
+		recipient:GetText() == "Gina-Spineshatter" and shown[2] and not shown[2]:GetParent():IsShown(),
+		tostring(recipient:GetText()))
+
+	----------------------------------------------------------------------------------------
+	-- Sending
+	----------------------------------------------------------------------------------------
+
+	recipient:SetText("Pippo-Mirage Raceway")
+	subject:SetText("Here you go")
+	money.copper = 10000
+	fireClick(button, "LeftButton")
+	check("a letter to a family character is sent by Family and not by the window, so no dialog",
+		#sent == 1 and windowSent == 0 and sent[1].to == "Pippo-Mirage Raceway"
+			and sent[1].subject == "Here you go" and sent[1].body == "some words",
+		#sent .. " sent, window " .. windowSent)
+	check("with the gold typed in the window set first, as the window's Send would",
+		#moneySet == 1 and moneySet[1] == 10000 and #codSet == 0, tostring(moneySet[1]))
+
+	sendMoney:SetChecked(false)
+	onDelivery:SetChecked(true)
+	fireClick(button, "LeftButton")
+	check("and asked on delivery when that is what the window says",
+		#codSet == 1 and codSet[1] == 10000 and #moneySet == 1, tostring(codSet[1]))
+	sendMoney:SetChecked(true)
+	onDelivery:SetChecked(false)
+
+	money.copper = 0
+	recipient:SetText("Bob")
+	fireClick(button, "LeftButton")
+	check("a letter to a stranger goes to the window's own Send, dialog and all",
+		windowSent == 1 and #sent == 2, "window " .. windowSent .. ", " .. #sent .. " sent")
+
+	recipient:SetText("Pippo-Mirage Raceway")
+	subject:SetText("")
+	fireClick(button, "LeftButton")
+	check("and so does a family letter with no subject, which Family does not write for the player",
+		windowSent == 2 and #sent == 2, "window " .. windowSent)
+
+	subject:SetText("Here you go")
+	recipient:SetText("gina")
+	fireClick(button, "LeftButton")
+	check("a name two family characters share is sent nowhere: the choice is offered instead",
+		windowSent == 2 and #sent == 2, "window " .. windowSent .. ", " .. #sent .. " sent")
+
+	-- Put back: the scan those events asked for, the members, the link, and the window.
+	-- Not MAIL_CLOSED: the mail scanner reads the played member's inbox on it, and later checks
+	-- count that member's letters.
+	Family:After(0.5, "mail", function() end)
+	Family.UI.MailAddress:HideChoice()
+	for key in pairs(made) do Family.Database:Forget(key) end
+	Family.Wide:Links()["mailtest"] = nil
+	Family.Wide:SetEnabled(wasEnabled)
+	for name, value in pairs(held) do _G[name] = value end
+	for _, name in ipairs { "SendMailNameEditBox", "SendMailSubjectEditBox", "MailEditBox",
+		"SendMailMoney", "SendMailSendMoneyButton", "SendMailCODButton", "SendMailMailButton" } do
+		_G[name] = nil
+	end
 end)()
 
 --------------------------------------------------------------------------------------------

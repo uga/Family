@@ -1,0 +1,6 @@
+name: a family letter asking cash on delivery sends the gold instead
+file: addons/Family_UI/MailAddress.lua
+--- old
+		local set = onDelivery and _G.SetSendMailCOD or _G.SetSendMailMoney
+--- new
+		local set = _G.SetSendMailMoney

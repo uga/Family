@@ -1,0 +1,8 @@
+name: a name two family characters share is completed to the first of them
+file: addons/Family_UI/MailAddress.lua
+--- old
+	if #candidates == 1 then
+		recipient:SetText(candidates[1].address)
+--- new
+	if #candidates >= 1 then
+		recipient:SetText(candidates[1].address)
