@@ -46,6 +46,15 @@ is a decision rather than an afternoon of archaeology.
   as a single page read there already did. Before, those prices counted only for the faction of
   the character who loaded the list.
 
+- **Prices from another addon's full auction house scan are now kept on Classic Era**, read from
+  the list once the scan has filled it. Before, a full scan there could leave Family with no
+  prices at all.
+
+### Reputations
+
+- **The whole-family reputations page keeps the game's order of headings when one character has
+  set a faction inactive.** Before, that heading could move below the others.
+
 ## 5.2.0 — 2026-10-31
 
 ### Professions

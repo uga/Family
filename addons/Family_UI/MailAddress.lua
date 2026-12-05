@@ -114,24 +114,40 @@ end
 
 -- One row a character, under the recipient box: the name and the realm, the way it will be sent.
 -- No sentence of Family's own, so nothing here is waiting on a translator.
+--
+-- Drawn like Family's other short lists (`ChoicePicker.lua`): a tooltip's border round an opaque
+-- fill, and a row lit under the pointer. Seen on Era 2026-12-05 without them, the rows were text
+-- on nothing, written over the subject box beneath.
+local ROW, PADDING = 16, 8
+
 function MailAddress:OfferChoice(candidates)
 	local recipient = box()
 	if not recipient then return false end
 
 	if not menu then
-		menu = CreateFrame("Frame", nil, recipient)
-		menu:SetFrameStrata("DIALOG")
+		menu = CreateFrame("Frame", "FamilyMailAddressChoice", recipient,
+			"TooltipBorderedFrameTemplate")
+		menu:SetFrameStrata("FULLSCREEN_DIALOG")
+		menu:EnableMouse(true)
+		UI:PaintOpaque(menu)
 		menu.rows = {}
 	end
 
+	local widest = 0
 	for index, character in ipairs(candidates) do
 		local row = menu.rows[index]
 		if not row then
 			row = CreateFrame("Button", nil, menu)
-			row:SetSize(200, 18)
-			row:SetPoint("TOPLEFT", menu, "TOPLEFT", 0, -18 * (index - 1))
-			row.label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-			row.label:SetPoint("LEFT", row, "LEFT", 4, 0)
+			row:SetHeight(ROW)
+			row.label = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+			row.label:SetPoint("LEFT", row, "LEFT", 6, 0)
+			row.label:SetJustifyH("LEFT")
+			row.highlight = row:CreateTexture(nil, "BACKGROUND")
+			row.highlight:SetAllPoints()
+			row.highlight:SetColorTexture(1, 1, 1, 0.10)
+			row.highlight:Hide()
+			row:SetScript("OnEnter", function(self) self.highlight:Show() end)
+			row:SetScript("OnLeave", function(self) self.highlight:Hide() end)
 			row:RegisterForClicks("LeftButtonUp")
 			row:SetScript("OnClick", function(self)
 				local chosen = box()
@@ -140,14 +156,20 @@ function MailAddress:OfferChoice(candidates)
 			end)
 			menu.rows[index] = row
 		end
+		row:ClearAllPoints()
+		row:SetPoint("TOPLEFT", menu, "TOPLEFT", 4, -(PADDING + ROW * (index - 1)))
+		row:SetPoint("TOPRIGHT", menu, "TOPRIGHT", -4, -(PADDING + ROW * (index - 1)))
 		row.address = character.address
 		row.label:SetText(character.address)
+		widest = math.max(widest, tonumber((row.label:GetStringWidth())) or 0)
 		row:Show()
 	end
 
 	for index = #candidates + 1, #menu.rows do menu.rows[index]:Hide() end
 
-	menu:SetSize(200, 18 * #candidates)
+	-- As wide as the box the client sized, or the longest address and its margins if wider.
+	local boxWidth = tonumber((recipient:GetWidth())) or 0
+	menu:SetSize(math.max(boxWidth, widest + 24), ROW * #candidates + 2 * PADDING)
 	menu:ClearAllPoints()
 	-- Under the box the client sized, edge to edge (L-073).
 	menu:SetPoint("TOPLEFT", recipient, "BOTTOMLEFT", 0, -2)

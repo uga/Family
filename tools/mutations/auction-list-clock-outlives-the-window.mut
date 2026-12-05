@@ -1,0 +1,7 @@
+name: the list's clock keeps reading after the auction house is shut
+file: addons/Family/Scanners/Auctions.lua
+--- old
+		Auctions:StopBigListRead()
+		Auctions:StopListPoll()
+--- new
+		Auctions:StopBigListRead()

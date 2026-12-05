@@ -1,0 +1,7 @@
+name: a list that arrives with no event is never read, because the clock is not started
+file: addons/Family/Scanners/Auctions.lua
+--- old
+	polling, readMark = true, nil
+	Family:After(POLL_SECONDS, "auctions.poll", pollTick)
+--- new
+	polling, readMark = true, nil

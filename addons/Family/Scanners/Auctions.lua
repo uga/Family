@@ -1925,6 +1925,55 @@ function Auctions:ReadPrices()
 	return readRows(where, 1, count)
 end
 
+-- **A list that arrives without saying so is read on Family's own clock** (backlog 120).
+--
+-- Read on Classic Era 2026-12-05, at the goblin house of a realm with nine auctions on it:
+-- Auctionator's full scan filled the list and `AUCTION_ITEM_LIST_UPDATE` reached no other frame
+-- for the whole of it - a probe's own frame printed nothing then, and six lines for one ordinary
+-- Search a minute later. The nine rows were there to read once the scan was over, links and
+-- buyouts and all, and Family kept none of them because it reads only when that event comes.
+-- Why it did not come is not known and nothing here needs it; on Burning Crusade 2026-09-12
+-- another addon's whole-house scan fired it 5,745 times.
+--
+-- So while the window is open the list is looked at every few seconds, and read when it is not
+-- the list that was last read: its length, and its first and last rows' links. A link the client
+-- has not filled yet reads as nil and changes when it fills, so a list read too early is read
+-- again. A list the event has already read may be read once more: the same prices kept again
+-- within one visit, nothing counted twice. It is the same read - `ReadPrices`, a page whole or a
+-- loaded list in slices - and it asks the server for nothing.
+local POLL_SECONDS = 2
+local polling, readMark
+
+local function listMark()
+	local count = tonumber((Family:TryCall(GetNumAuctionItems, "list"))) or 0
+	if count < 1 then return nil end
+	return count .. ";" .. tostring((Family:TryCall(GetAuctionItemLink, "list", 1)))
+		.. ";" .. tostring((Family:TryCall(GetAuctionItemLink, "list", count)))
+end
+
+local pollTick
+
+pollTick = function()
+	if not polling then return end
+
+	local mark = listMark()
+	if mark and mark ~= readMark then
+		readMark = mark
+		Auctions:ReadPrices()
+	end
+
+	Family:After(POLL_SECONDS, "auctions.poll", pollTick)
+end
+
+function Auctions:StartListPoll()
+	polling, readMark = true, nil
+	Family:After(POLL_SECONDS, "auctions.poll", pollTick)
+end
+
+function Auctions:StopListPoll()
+	polling, readMark = false, nil
+end
+
 --------------------------------------------------------------------------------------------
 -- Asking, which nothing in this addon has ever done
 --
@@ -2600,6 +2649,8 @@ end
 Family:OnDatabaseReady("auctions", function()
 	Family:RegisterEvent("AUCTION_HOUSE_SHOW", "auctions", function()
 		Auctions:ForgetVisit()
+		-- And the list watched on Family's own clock while the window is open (backlog 120).
+		Auctions:StartListPoll()
 
 		-- The window's own addon loads as it opens; its categories are written down a moment
 		-- later, once they are there (backlog 83).
@@ -2629,6 +2680,7 @@ Family:OnDatabaseReady("auctions", function()
 		-- And the slices, which are indices into a list that is about to be gone. Reading
 		-- on would be rows of nothing, or worse, rows of whatever is there next time.
 		Auctions:StopBigListRead()
+		Auctions:StopListPoll()
 	end)
 
 	-- A key of their own. Under "auctions" these counters replaced the handlers registered

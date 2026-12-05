@@ -1456,6 +1456,13 @@ local function build(frame)
 			-- order their game gave it, and those orders agree where they overlap; merging
 			-- them keeps every one of them, and puts what only one member has where that
 			-- member's game put it.
+			--
+			-- **Only a copy under the heading its faction is filed under says anything about
+			-- order** (backlog 118). Seen on Mists 2026-12-05: Duecalzini set Honor Hold
+			-- inactive, her game moved it to the end of her list under *Inactive*, and read as
+			-- filed under The Burning Crusade it put that heading after Classic for the whole
+			-- family. Whoever the faction was filed by holds it under that heading, so every
+			-- heading still gets its place.
 			local topOrder, itemOrder, subOrder = {}, {}, {}
 			local tops = {}
 			for _, reps in ipairs(listed) do
@@ -1464,7 +1471,9 @@ local function build(frame)
 					local id = faction.id and ("id:" .. faction.id)
 						or ("name:" .. tostring(faction.name))
 					local row = byFaction[id]
-					if row and row.keep and not seen[id] then
+					local filedHere = row
+						and repHeadingKey(faction.categoryID, faction.category) == row.topKey
+					if row and row.keep and filedHere and not seen[id] then
 						seen[id] = true
 						local top = row.topKey
 						if not itemSeqs[top] then

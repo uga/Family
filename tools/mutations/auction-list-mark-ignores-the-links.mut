@@ -1,0 +1,7 @@
+name: the clock marks a list by its length alone, so rows read before the client described them are never read again
+file: addons/Family/Scanners/Auctions.lua
+--- old
+	return count .. ";" .. tostring((Family:TryCall(GetAuctionItemLink, "list", 1)))
+		.. ";" .. tostring((Family:TryCall(GetAuctionItemLink, "list", count)))
+--- new
+	return tostring(count)

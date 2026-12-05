@@ -1,0 +1,6 @@
+name: a member's inactive copy adds to the family page's order, and moves its heading after another
+file: addons/Family_UI/Character.lua
+--- old
+					if row and row.keep and filedHere and not seen[id] then
+--- new
+					if row and row.keep and not seen[id] then

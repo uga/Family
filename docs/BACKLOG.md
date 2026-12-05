@@ -7330,7 +7330,7 @@ drew it on the Currencies set. Nothing to change (DATASOURCES, *On Mists the cur
 
 ---
 
-## 104. Archaeology's contents: fragments by race, the project in progress, artifacts solved — DONE 2026-09-27, not yet seen in game
+## 104. Archaeology's contents: fragments by race, the project in progress, artifacts solved — DONE 2026-09-27, seen working on Mists 2026-12-05
 
 **Built 2026-09-27.** `Scanners/Archaeology.lua`, on the new `archaeology` capability (Mists): each
 race with anything in it goes to meta `archaeology` (fragments, the project's cost, the cap, the
@@ -7386,9 +7386,17 @@ shown on a Summary set **and** on the Character panel; shared over Wide Family *
 professions**. The probe is `/familyprobe apis`, entry *archaeology projects* - run on a Mists
 character with the Archaeology window not yet opened this session, then again after opening it.
 
+**Seen in the game, Mists, 2026-12-05** (Alberto's screenshots, Luga, Archaeology 50/150): the
+Professions panel's Archaeology button lists Troll, Fossil and Dwarf with fragments over the cap,
+each project with fragments over its cost, and the solved artifacts under an opened race; Dwarf,
+shut, shows its project only, and the heading's *5 artifacts solved* is the four drawn and the one
+under Dwarf. Every artifact reads *first solved 69d ago*, which is 2026-09-27, the day this was
+built; Alberto confirmed the artifacts were solved that day, so the ninth value is the date it was
+read as.
+
 ---
 
-## 105. The Reputations panel in the game's order, collapsed, with inactive per character — DONE 2026-09-27, not yet seen in game
+## 105. The Reputations panel in the game's order, collapsed, with inactive per character — DONE 2026-09-27, seen on Mists 2026-12-05, heading order fault in 118
 
 **Built 2026-09-27.** `Character:ReadReputations` now records, per faction, `category` and
 `categoryID` (the top-level heading, id kept only when not 0), `group` and `groupID` (the nested
@@ -7474,6 +7482,20 @@ and the factions inside it; false marks a top-level heading and the factions dir
 (DATASOURCES, *The reputation list on Mists*). One rule reads all three builds. **The reading 105
 needs is complete**; what is left is the design of the stored shape and the panel. **Headings left open**: on Burning Crusade they stayed shut after Family's scan; the
 all-open list on Era came after a relog, and Alberto will retry it there.
+
+**Seen in the game, Mists, 2026-12-05** (Alberto's screenshots, Duecalzini, beside the game's own
+Reputation window): Guild, Wrath of the Lich King, The Burning Crusade, Classic, in the game's
+order, each shut with its count until clicked; under Classic, Argent Dawn and then *Alliance* nested
+with Darnassus, Exodar, Gilneas, Gnomeregan, Ironforge, Stormwind as the game lists them, and
+Tushui Pandaren after; *11 of 11 factions*. **The whole-family page, the same hour:** *23 of 23
+factions, 7 with reputations recorded*; the four top headings in the same order, Classic (19) with
+its factions and then *Alliance* (7) nested under it, each faction's holders beneath it, a holder on
+another realm marked *(@Hydraxian Waterlords)*, and *and 4 more* past three holders. The two
+Eccebombo rows with the same figures are one character and its Era copy, Alberto confirmed, so not
+one record written over another. **Inactive,
+seen the same hour:** Duecalzini set Honor Hold inactive; the whole-family page files it under The
+Burning Crusade by Luga and Uga and writes *inactive* before Duecalzini's standing. It also moved
+The Burning Crusade below Classic: backlog 118.
 
 ---
 
@@ -7708,7 +7730,7 @@ than per session. The replay script is not in the tree; it reads each transcript
 **Decided by Alberto 2026-10-15:** sixty a session (`D-2026-10-15-31355b`). Replayed again at sixty: 8,500 characters in
 the median, 9,520 at most, and 12 sessions still reach it.
 
-## 111. The whole-family recipe search shows one transmute where two make the same essence — DONE 2026-10-24, not yet seen in game
+## 111. The whole-family recipe search shows one transmute where two make the same essence — DONE 2026-10-24, seen on Era 2026-12-05
 
 **Reported by Alberto 2026-10-24** with screenshots from a French Classic Era client. Searching
 *transmutation* on one alchemist's page lists 12 transmutes; searching it with *Toute la famille* lists
@@ -7757,6 +7779,9 @@ maker in the client's book, the search keys by it and keys an item-only recipe b
 profession, and a guild row for a twin's item is a row of its own (`docs/DECISIONS.md`). Checks
 in the section *a record that says the same thing twice is one answer*; five mutations, all
 caught. An alchemist's twins come apart once their window has been opened again.
+
+**Seen in the game, Era, 2026-12-05:** Alberto, after the checks listed for it (the alchemist's
+window opened again, *transmutation* searched across the whole family): *OK*.
 
 ---
 
@@ -7842,7 +7867,7 @@ the dispatcher; both were red before the fix. Mutations `big-list-filed-under-th
 
 ---
 
-## 115. A letter still in the post is dropped when its recipient opens the mailbox first — DONE 2026-11-20, not yet seen in game
+## 115. A letter still in the post is dropped when its recipient opens the mailbox first — DONE 2026-11-20, seen on Era 2026-12-05
 
 **Reported by Alberto 2026-11-20, client not yet named:** *if I send mail from character A to
 character B, but check B's mailbox before the one-hour delivery time has elapsed, the mail that is
@@ -7872,6 +7897,11 @@ at once is matched and dropped. Checks *a letter posted under an hour ago is sti
 its recipient looks first*, *and once the inbox shows it, it is the inbox's letter and is counted
 once* (both through the events) and *the recipient's own mailbox replaces the guess when they open
 it an hour later*. Five mutations, `a-letter-*.mut`, all caught. Specification §5 says so.
+
+**Seen in the game, Era, 2026-12-05** (Alberto): a letter with one item attached, to an alt on the
+same realm; the recipient opened the mailbox a minute after it was sent, the letter was not there
+yet, and Family still listed it. Sending money alone, Family showed no letter coming for the
+recipient - what that was is a question of its own, put to Alberto the same day.
 
 ---
 
@@ -7963,6 +7993,12 @@ one of the family*, nine mutations `family-mail-*.mut`, all caught. Specificatio
 **To see in the game, on Era:** that the window clears after Family's send as after its own, and
 that pressing Send twice quickly does not send two letters - neither of which the harness can say.
 
+**Seen on Era 2026-12-05** (Alberto's screenshot): typing *Eccebombo* offered *Eccebombo*,
+*Eccebombo-Soulseeker* and *Eccebombo-Wild Growth* - *works, but not satisfying to look at*: the
+rows were text on nothing, over the subject box. **Redrawn the same day** like Family's other short
+lists: a tooltip border round an opaque fill, a row lit under the pointer, as wide as the
+recipient box or the longest address. Not yet seen in the game (L-104).
+
 ---
 
 ## 117. Shift-click an item in Family to put its link in chat — OPEN 2026-11-30
@@ -7980,3 +8016,106 @@ send.
 Before building: which panels draw an item (enumerated from the code, not from memory, L-204);
 for each, whether it holds a full link or only an id; and on each client, whether
 `ChatEdit_InsertLink` is there and accepts a link while the chat box is open.
+
+---
+
+## 118. One character's inactive faction moves its heading down the whole-family page — DONE 2026-12-05, not yet seen in game
+
+**Seen on Mists 2026-12-05** (Alberto's screenshot): Duecalzini set Honor Hold inactive. The
+whole-family Reputations page then drew the top headings as Guild, Wrath of the Lich King,
+Classic, The Burning Crusade, where the game and the page before had The Burning Crusade before
+Classic. Honor Hold itself was filed right, under The Burning Crusade by Luga and Uga, who hold it
+active, with Duecalzini's line marked *inactive*.
+
+**Cause, read in `addons/Family_UI/Character.lua`:** the merge builds each member's order of
+headings from that member's list, but names each faction by the heading it is filed under
+(`row.topKey`), not the one the member's game put it under. Duecalzini's list has Honor Hold
+last, under *Inactive*, so her sequence reads Guild, Wrath, Classic, The Burning Crusade, and
+`mergeOrder` keeps whichever order arrives first where two members disagree.
+
+**The fix, as proposed:** a member's copy adds to the order only where it sits under the heading
+the faction is filed under, so an inactive copy filed elsewhere says nothing about order. The
+member who placed the faction always contributes, so every heading still gets a place. A check
+with an inactive copy listed first, its mutation, and the changelog.
+
+**Built 2026-12-05 as proposed:** in `Family_UI/Character.lua` a member's copy adds to the merged
+order only where its own heading is the one the faction is filed under. Check *a member's inactive
+copy does not move its heading below another on the family page*, with the inactive member read
+first; mutation `reputation-order-taken-from-an-inactive-copy.mut`, caught. **To see in the game,
+on Mists:** with Duecalzini's Honor Hold still inactive, The Burning Crusade above Classic on the
+whole-family page.
+
+---
+
+## 119. A letter with money and nothing attached is not shown as in the post — CLOSED 2026-12-05, not reproduced
+
+**Seen on Era 2026-12-05** (Alberto): money alone sent to an alt on the same realm; the recipient
+opened the mailbox before it arrived, the letter was not there, and Family listed nothing in the
+post for them. The same test with one item attached was listed (backlog 115). The code records a
+posted letter from the `SendMail` hook and writes it on `MAIL_SEND_SUCCESS`, with no test on what
+the letter holds, so where the money-only letter is lost is not known. **Reading asked for:** with
+`/family debug` on, the chat line *posted to ...* when a money-only letter is sent, or its absence.
+
+**Read the same day, Era, sender's side** (`/family debug`): *posted to Okkio-PyrewoodVillage: 0
+attachment(s), 1 copper*. That line is written by `Mail:CommitSend` after `MAIL_SEND_SUCCESS`, so
+the money-only letter is recorded for its recipient; what is not yet known is whether the
+recipient's own mailbox scan keeps it or the panel leaves it out.
+
+**Closed the same day, not reproduced.** The 1-copper letter to Okkio was on the Summary's
+Activity page as Okkio's: *Mail 1, In post 1, 29d 23h*, from Milionario, with its money. Alberto:
+*the earlier case was a mistake of mine; the bug does not exist.* Nothing built.
+
+---
+
+## 120. A whole-house scan at the goblin auctioneer on Era wrote no price at all — DONE 2026-12-05, not yet seen in game
+
+**Seen on Era 2026-12-05** (Alberto), checking backlog 114: Hooga (Alliance, Pyrewood Village)
+ran Auctionator's full scan at the goblin house, whose list held Heavy Leather; a Horde character
+of the realm then had no Auction line for it. **Read the same day** with `/run` lines on
+Billionaire: the market `Pyrewood Village * ` holds 0 prices, `Pyrewood Village Alliance` holds
+8567 and its newest is from 2026-09-19 (6,649,021 seconds old, none in the last day), Heavy
+Leather's there read on 2026-09-19; *Auction prices* in Extras is on. So the scan wrote nothing
+under either market, and nothing on Era has been written since 2026-09-19 - whether any scan was
+run on Era between is not known. **Reading asked for:** the same scan with `/family debug` on,
+and the loaded list's counts, the read's place and `HouseIsNeutral` at the auctioneer after it.
+
+**The scan again, with `/family debug`, the same day:** *Auctionator: Starting a full scan* and
+*Finished processing 4 items*; Family wrote no *auctions: ... price(s) taken* line, which it writes
+whenever a read keeps one. Then at the auctioneer: 9 rows on the list, no loaded-list counts and
+no read in progress (a list under a page is read whole, not in slices), and `HouseIsNeutral` true.
+So the goblin house held a handful of auctions and Family kept no price from them. A row gives a
+price only with a buyout (`readRows`: buyout over quantity), so the next reading is each row's
+link, quantity, minimum bid and buyout.
+
+**The rows, read at the auctioneer:** nine, all with a buyout - Deviate Fish, Green Power Crystal
+twice, Medium Leather three times, Heavy Leather three times (20 for 44,500 copper). So the read
+should have kept prices and did not. Alberto confirmed no auction house on Era was read between
+2026-09-19 and this scan, so the empty Alliance side since then says nothing.
+
+**And Family's own read, called by hand at the auctioneer with those nine rows on the list:**
+`ReadPrices` answered 4 and the goblin house then held 4 prices - one per item, the rows of one
+item at one price. So the read works on that list once it is there; what failed is the read at
+the time the scan delivered it, or no read at all. Which of the two is the next reading: the
+event's firings during the scan, with the list's length, the first row's link and its buyout at
+each one.
+
+**The event, watched through a frame of the probe's own** (not Family's key, L-068), Era, the same
+day: set before Auctionator's full scan, it printed **nothing** for the whole scan, which ended
+*Finished processing 4 items*; the same frame, the same session, printed six *ALU 9 [Deviate Fish]
+50000* lines for one ordinary Search afterwards. So on that client, during that addon's full scan,
+`AUCTION_ITEM_LIST_UPDATE` reaches no other frame, and the list is there to read once the scan is
+over (nine rows, links and buyouts, read by hand above). Why the event does not arrive is not
+known and not needed; on Burning Crusade 2026-09-12 another addon's whole-house scan fired it 5,745
+times. **Proposed:** Family is told a whole-house query was sent (`QueryAuctionItems` hooked, its
+getAll argument), and reads the list on its own clock after it, while the window is open, rather
+than waiting for an event that may not come.
+
+**Built 2026-12-05, as proposed but without the hook:** whether `QueryAuctionItems` is seen when
+another addon calls it depends on whether that addon kept its own copy of the function before
+Family hooked it, which was not read. So the clock does not wait to be told: from the auction
+window opening to its closing, every two seconds, the list is read by `ReadPrices` when its
+length or its first or last row's link differs from the last list read, so rows the client had
+not described yet are read again once it has. Three checks in *a list that arrives with no event*;
+three mutations, `auction-list-*.mut`, all caught. **To see in the game, on Era:** Auctionator's
+full scan at the goblin house, then the Horde character's tooltip on Heavy Leather showing its
+auction price - which is backlog 114's check as well.

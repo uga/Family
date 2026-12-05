@@ -1178,6 +1178,19 @@ house too.**
 Alberto reported an item posted at a goblin auctioneer on one realm of a group turning up at a
 goblin auctioneer on another. Which client it was read on was not said.
 
+#### Another addon's full scan on Era sends no list event, read 2026-12-05
+
+On Classic Era, Pyrewood Village, at the goblin auctioneer (nine auctions in the house), with
+Auctionator's full scan. A frame of the probe's own registered `AUCTION_ITEM_LIST_UPDATE` before
+the scan and printed **nothing** for the whole of it (Auctionator: *Finished processing 4 items*);
+the same frame printed six lines, each *9 rows, the first row's link, its buyout*, for one
+ordinary Search afterwards. After the scan the list held nine rows with links, quantities and
+buyouts, and `ReadPrices` called by hand kept four prices, one per item. So on that client,
+during that addon's full scan, the event reaches no other frame; why is not read. Not a property
+of whole-house reads in general: on Burning Crusade 2026-09-12 another addon's whole-house scan
+fired the event 5,745 times (below). Family reads the list on its own clock while the window is
+open for that reason (backlog 120).
+
 #### Where a whole-house read lands, measured 2026-09-12
 
 The important half. While another addon's full scan was arriving on Burning Crusade, the probe

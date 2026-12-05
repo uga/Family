@@ -4727,7 +4727,15 @@ print("the auction house on the fourth pretend client")
 		return true
 	end
 	midnight.OnDatabaseReady = function(_, _, fn) fn() end
-	midnight.After = function(_, _, _, fn) if type(fn) == "function" then fn() end end
+	-- At once, as before, but never inside itself: a timer that arms its own key again (the
+	-- auction list's clock, backlog 120) waits for a real clock, which this client does not have.
+	local running = {}
+	midnight.After = function(_, _, key, fn)
+		if type(fn) ~= "function" or running[key] then return end
+		running[key] = true
+		fn()
+		running[key] = nil
+	end
 
 	local function fire(event, ...)
 		for _, fn in pairs(live[event] or {}) do fn(event, ...) end
@@ -11134,6 +11142,71 @@ do
 				UnitName, UnitFactionGroup, GetRealmName = realName, realFaction, realRealm
 				Family.Auctions:ForgetVisit()
 				Family.Auctions:StopBigListRead()
+			end
+
+			-- **A list that arrives with no event is read on Family's own clock.**
+			--
+			-- Backlog 120, read on Classic Era 2026-12-05: Auctionator's full scan at the goblin
+			-- house filled the list with nine rows and `AUCTION_ITEM_LIST_UPDATE` reached no
+			-- other frame, so nothing was kept. Here the window opens through the dispatcher and
+			-- the list fills with no event at all, as it did there. Then the rows the client has
+			-- not described yet, which a read too early meets, and which are read once they are;
+			-- then the window shut, after which a list is nobody's to read.
+			do
+				local realName, realFaction, realRealm = UnitName, UnitFactionGroup, GetRealmName
+				local heldPrices = FamilyDB.auctionPrices
+
+				UnitName = function(unit)
+					if unit == "npc" or unit == "target" then return "Auctioneer O'reely" end
+					return realName(unit)
+				end
+				UnitFactionGroup = function(unit)
+					if unit == "npc" or unit == "target" then return nil end
+					if unit == "player" then return "Alliance" end
+					return realFaction(unit)
+				end
+				GetRealmName = function() return "Fire Maw" end
+
+				local function shared(id)
+					return (FamilyDB.auctionPrices["Fire Maw\30*"] or {})[id] ~= nil
+				end
+
+				FamilyDB.auctionPrices = {}
+				LIST = {}
+				fire("AUCTION_HOUSE_SHOW")
+				for index = 1, 9 do
+					LIST[index] = { id = 700000 + index, count = 20, buyout = 44500 }
+				end
+				advance(3)
+				check("a list filled with no event is read while the window is open",
+					shared(700001) and shared(700009),
+					tostring(shared(700001)) .. ", " .. tostring(shared(700009)))
+
+				LIST = {}
+				for index = 1, 9 do
+					LIST[index] = { id = 710000 + index, count = 20, buyout = 44500, nolink = true }
+				end
+				advance(3)
+				for index = 1, 9 do LIST[index].nolink = nil end
+				advance(3)
+				check("and a list read before the client described it is read again once it has",
+					shared(710001) and shared(710009),
+					tostring(shared(710001)) .. ", " .. tostring(shared(710009)))
+
+				fire("AUCTION_HOUSE_CLOSED")
+				LIST = {}
+				for index = 1, 9 do
+					LIST[index] = { id = 720000 + index, count = 20, buyout = 44500 }
+				end
+				-- Fifty-one, so that this block moves the frame clock by a whole minute (L-125).
+				advance(51)
+				check("and once the window is shut nothing more is read",
+					not shared(720001), tostring(shared(720001)))
+
+				LIST = {}
+				FamilyDB.auctionPrices = heldPrices
+				UnitName, UnitFactionGroup, GetRealmName = realName, realFaction, realRealm
+				Family.Auctions:ForgetVisit()
 			end
 
 			-- **Rows the client will not describe are counted, not passed over in silence.**
@@ -40802,6 +40875,54 @@ print("reputations in the game's order, headings shut, inactive per character")
 		shelverRow and shelverRow.right.__text)
 
 	for _, member in ipairs(roster) do Family.Database:Forget(member.key) end
+
+	-- **One member's inactive copy does not move its heading** (backlog 118). Seen on Mists
+	-- 2026-12-05: a character set Honor Hold inactive, her game moved it to the end of her list
+	-- under *Inactive*, and the family page drew The Burning Crusade after Classic. Her list is
+	-- read first, by name, so a merge taking her order would put the headings the wrong way.
+	local pair = {
+		{ key = "Aaduecalzini-Fire Maw", name = "Aaduecalzini", reps = {
+			{ id = 2721, name = "Darnassus", category = "Classic", categoryID = 1118 },
+			{ id = 2722, name = "Honor Hold", category = "Inactive", inactive = true },
+		} },
+		{ key = "Zzluga-Fire Maw", name = "Zzluga", reps = {
+			{ id = 2722, name = "Honor Hold", category = "The Burning Crusade", categoryID = 980 },
+			{ id = 2721, name = "Darnassus", category = "Classic", categoryID = 1118 },
+		} },
+	}
+	for _, member in ipairs(pair) do
+		Family.Database:SetMeta(member.key, { name = member.name, realm = "Fire Maw",
+			level = 60, classFile = "MAGE", faction = "Alliance" })
+		for _, faction in ipairs(member.reps) do
+			faction.standing, faction.value, faction.maximum = 5, 100, 1000
+		end
+		Family.Database:SetPayload(member.key, { reputations = member.reps })
+	end
+	Family.UI:Refresh()
+	-- The page asserts it is the family page with these two on it first (L-128).
+	for _ = 1, 2 do
+		if not visibleText("Zzluga") then
+			clickButton("Whole family")
+			Family.UI:Refresh()
+		end
+	end
+	check("the family page holds both members of the inactive-heading case",
+		visibleText("Zzluga") and visibleText("Aaduecalzini"))
+	local function headingDown(name)
+		for _, f in ipairs(frames) do
+			local left = type(f.left) == "table" and f.left.__text
+			if f.__shown ~= false and f.toggleHeading and type(left) == "string"
+				and left:find(name, 1, true) then
+				return -(f.__offsets and f.__offsets.TOPLEFT and f.__offsets.TOPLEFT.y or 0)
+			end
+		end
+	end
+	local crusade, classic = headingDown("The Burning Crusade"), headingDown("Classic")
+	check("a member's inactive copy does not move its heading below another on the family page",
+		crusade and classic and crusade < classic,
+		tostring(crusade) .. " " .. tostring(classic))
+	for _, member in ipairs(pair) do Family.Database:Forget(member.key) end
+
 	Family.UI.REPUTATIONS_START_OPEN = true
 	Family.UI:Refresh()
 	Family.UI:Hide()
