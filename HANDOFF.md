@@ -1,78 +1,104 @@
-# HANDOFF — Family: 114 e 115 pubblicate su main, voce 116 da studiare — 2026-11-21
+# HANDOFF — Family: 116, 118, 120 su main (non pubblicati), prove in gioco a metà — 2026-12-05
 
 Origine: Claude Code (`/home/dietpi/dev/Family-public`, `main`) · Destinazione prevista: Claude Code, stessa cartella
 
 ## Obiettivo
-Questa sessione ha chiuso le voci 114 e 115 di `docs/BACKLOG.md` e ha spinto tutto su `origin/main`. Il prossimo lavoro è la **voce 116**: scrivendo nella cassetta delle lettere il nome di un personaggio della famiglia, Family completa `Nome-Reame` e la lettera parte senza l'attesa di 3 secondi del dialogo «forse non conosci questa persona». La voce non è stata iniziata: prima vanno lette dal client alcune cose (vedi PROSSIMA AZIONE).
+Fare vedere in gioco ad Alberto le voci di `docs/BACKLOG.md` segnate «not yet seen in game» e chiudere quelle che risultano a posto. Correggere quelle che non lo sono, ciascuna con il suo check e la sua mutazione. Poi passare alla **voce 117** (Shift-click su un oggetto in Family per metterne il link in chat).
 
 ## Contesto indispensabile
-**La richiesta di Alberto, testuale** (è anche nella voce 116):
+**Commit di questa sessione, ancora da pushare** (`main` è 2 commit avanti a `origin/main`):
+- `7ba049d`: voce 116, posta a un personaggio della famiglia. Il nome viene completato con `-Reame` e la lettera parte senza il dialogo dei 3 secondi. Codice in `addons/Family_UI/MailAddress.lua`, `Family.Fold` esposto da `addons/Family/Recipes.lua`. Nello stesso commit: la voce 117 (aperta) e la riga del `/doctor` in DECISIONS.
+- `39e66fe`:
+  - **120:** `Auctions:StartListPoll` / `StopListPoll` in `addons/Family/Scanners/Auctions.lua`. Finché l'asta è aperta, la lista viene riletta ogni 2 secondi con `ReadPrices` se cambiano la lunghezza o il link della prima o dell'ultima riga.
+  - **118:** in `addons/Family_UI/Character.lua`, nella fusione dell'ordine delle intestazioni, una copia conta solo se sta sotto l'intestazione in cui la fazione è archiviata (`filedHere`).
+  - **116:** il menu di scelta è ridisegnato come `ChoicePicker.lua`: bordo da tooltip, sfondo opaco, riga evidenziata al passaggio del mouse.
+  - Le note delle prove in gioco di oggi.
 
-> when sending mail to a family member, typing its name at the mailbox will automatically find the Name-Server of the characters from the same family, and allows to send mail without having the boring 3 seconds timer "Maybe you don't know this person, etc...
+**Gate al commit `39e66fe`:**
+- pre-commit: 4326 check;
+- `tools/mutate.py --changed`: 216 prese, 0 no;
+- `tools/decisions.py --check`: exit 0.
 
-**Cosa dice la voce 116 sul prima di costruire:** su ciascun client va letto che cosa la casella di invio accetta e completa già da sola, a quale dialogo appartiene l'attesa e se un addon può rispondergli. Va letto dal client, non dato per scontato (L-020, L-026). Non si sa se saltare quel dialogo sia permesso: ad Alberto non è stato promesso.
-
-**Codice della posta** (`addons/Family/Scanners/Mail.lua`):
-- `memberNamed(recipient)` trova il membro da un nome scritto, con o senza `-Reame`, senza distinguere maiuscole e minuscole. Probabilmente è il pezzo da riusare.
-- L'invio è osservato con `hooksecurefunc("SendMail", …)` e confermato su `MAIL_SEND_SUCCESS`.
-
-**Gate prima di ogni commit:** l'harness del pre-commit (4306 check al commit `6f1ac86`) e `tools/mutate.py --changed`. Prima di un rilascio serve il run completo di `tools/mutate.py`.
+**Prove in gioco del 2026-12-05** (registrate nelle voci):
+- **104** (archeologia, Mists): vista e funzionante. «First solved 69d ago» è giusto, perché Alberto li ha risolti il 27/9.
+- **105** (reputazioni, Mists): ordine e annidamento uguali al gioco su un personaggio e sulla vista Whole family; *inactive* visto. Il difetto d'ordine trovato è diventato la **118**.
+- **111** (Era): «OK». **115** (Era): vista con un oggetto allegato. **119** (lettera con soli soldi) chiusa come non riprodotta: era un errore di Alberto.
+- **114/120** (Era):
+  - all'asta goblin di Pyrewood Village ci sono 9 aste;
+  - la scansione completa di Auctionator **non fa scattare** `AUCTION_ITEM_LIST_UPDATE` per altri frame (verificato con un frame-sonda);
+  - la lista però resta leggibile, e `ReadPrices` chiamata a mano ha preso 4 prezzi;
+  - lettura in `docs/DATASOURCES.md`, *Another addon's full scan on Era sends no list event*.
+- **76** (`/family widetime`): non verificabile. Su Mists non ci sono link; su Era risulta tutto *not known*, probabilmente perché con Serena non c'è stato nessuno scambio dopo il 23/9 (non confermato).
+- **94** (riposo): sono tutti al tetto del 150%, quindi serve un personaggio sotto il tetto. **106**: serve un oggetto BoE con un prezzo d'asta noto e una copia legata.
 
 ## Decisioni prese (e perché)
-- **114:** `ReadPrices` salva in `bigRead.where` il mercato che sceglie, e `bigReadTick` usa quello. Interrogare il banditore a ogni tick lascerebbe decidere a un bersaglio cambiato a metà dove va il resto della lista. Riga in `docs/DECISIONS.md` del 2026-11-20.
-- **115:** è stata scelta da Alberto l'opzione 1 di tre. La scansione della cassetta tiene una lettera «in viaggio» se è stata spedita meno di un'ora fa (`DELIVERY = 3600`) e nessuna lettera della cassetta ha gli stessi soldi e gli stessi oggetti (id e quantità, in qualsiasi ordine). Ogni lettera della cassetta ne copre una sola. Dopo un'ora, una lettera che non si è vista viene lasciata cadere. Riga in DECISIONS, specifica §5 aggiornata.
-- **115, perché non serviva misurare quali lettere la posta trattiene:** una lettera arrivata subito è nella cassetta e viene abbinata lì.
+- **120, niente hook su `QueryAuctionItems`** (era la proposta iniziale): un addon che si è tenuto una copia propria della funzione non verrebbe visto. Il controllo periodico non dipende né dall'evento né dall'hook. È una riga di DECISIONS del 2026-12-05.
+- **120:** nessun segno che eviti la doppia lettura dopo l'evento. Rileggere la stessa lista nella stessa visita è idempotente, e un'ottimizzazione senza un check che la copra non vale (L-092).
+- **118:** conta per l'ordine solo una copia sotto l'intestazione in cui la fazione è archiviata. Chi la archivia la tiene lì, quindi nessuna intestazione perde il posto. Riga in DECISIONS.
+- **Uno stub dell'harness** (il quarto finto client, `midnight.After`): esegue i timer subito ma non dentro se stessi. Senza, il timer della 120 si richiamava all'infinito.
+- **Mutazione `big-list-dropped-by-a-short-answer.mut` riancorata:** il nuovo codice si è messo tra la sua vecchia ancora e la sezione successiva.
 
 ## Strade scartate (e perché)
-- **Check della 115 accanto a quelli d'invio** ("mail posted to another member"): lì `advance` fa partire una ventina di timer lasciati in sospeso dalle sezioni precedenti (`guild.hello`, `wide.queue`, `comm.probation`…) e manda in rosso i check dei whisper più avanti. I check stanno nella sezione "the mailbox", dove `fire` + `advance` sono già normali.
-- **Scansione «un'ora dopo» spostando `time()` in avanti con gli eventi:** scriveva nel record del membro giocato e rompeva l'ordinamento per denaro. Il check dell'ora dopo usa una `Scan()` diretta con l'orologio spostato, come faceva il check originale.
+- Il campo `MarkListRead` (impronta lasciata dalla lettura su evento) è stato scritto e poi tolto: senza un check che possa coprirlo la sua mutazione sarebbe sopravvissuta.
+- La 119 si è chiusa senza modifiche. Il debug ha mostrato *posted to Okkio…: 0 attachment(s), 1 copper*, e la seconda prova ha registrato la lettera.
 
 ## Stato
 **FATTO**
-- `ee69715`: voce 114 (asta neutrale, liste lunghe), 2 check e 2 mutazioni.
-- `6f1ac86`: voce 115 (lettera in viaggio), 3 check e 5 mutazioni `a-letter-*.mut`. La voce 116 è aperta.
-- Push di `main` su `origin` (`a033868..6f1ac86`), senza tag. `main` è allineato a `origin/main`.
-- Questo `HANDOFF.md`, ancora da committare.
+- `7ba049d` e `39e66fe` su `main`, non pushati. Nessun tag.
+- Voci di BACKLOG aggiornate (104, 105, 111, 115, 116, 118, 119, 120).
 
 **IN CORSO**
-- Niente.
+- Niente. Questo `HANDOFF.md` va committato.
 
 **BACKLOG** (in ordine)
-1. **Voce 116**, vedi PROSSIMA AZIONE.
-2. **Conferma in gioco** della 111, 112, 114 e 115: nelle intestazioni sono ancora "not yet seen in game". Per la 115: spedire oggetti da A a B, poi aprire la cassetta di B entro l'ora. Per la 114: caricare tutta la casa d'aste dal banditore goblin.
-3. **Pagina *Files* di CurseForge per la 5.2.0:** nessuno l'ha controllata.
-4. **Possibile richiesta UX, non registrata:** mostrare la fazione accanto a un prezzo d'asta. Va chiesto ad Alberto prima di aprire una voce.
+1. **Push di `main`**: Alberto non l'ha ancora chiesto. Il push di `main` non è riservato, ma lo si fa solo quando lo chiede lui.
+2. **Prove in gioco ancora aperte:**
+   - **Era:** 120 e 114 insieme (scansione completa di Auctionator al goblin, poi tooltip dell'Heavy Leather su un personaggio Orda). 116: completamento, nessun dialogo, finestra che si svuota, doppio clic su Invia che spedisce una sola lettera, aspetto del nuovo menu.
+   - **Mists:** 118 (con Honor Hold di Duecalzini ancora inattiva, The Burning Crusade sopra Classic), 93, 94, 106.
+   - **Ovunque:** 76 dopo uno scambio con Serena; 68 è solo una protezione; 112 richiede un client in un'altra lingua.
+3. **Voce 117** (Shift-click → link in chat). Prima di costruire:
+   - elencare dal codice i pannelli che disegnano oggetti (L-204);
+   - per ognuno, capire se ha il link completo o solo l'id;
+   - una riga `/run` per Alberto che verifichi se `ChatEdit_InsertLink` esiste su Era e TBC.
+   - Clean-room: non leggere il codice dell'alt manager che Alberto ha citato come esempio.
+4. Pagina *Files* di CurseForge della 5.2.0: nessuno l'ha controllata.
 
 ## Artefatti
 | Artefatto | Dove | Stato | Leggibile? |
 |---|---|---|---|
-| Voci 114–116 | `docs/BACKLOG.md` | 114/115 DONE, 116 OPEN | sì |
-| Lettura del ritardo della posta | `docs/DATASOURCES.md`, *How long the post holds a letter…* | Era, oggetti, stesso account; il resto non è misurato | sì |
-| `addons/Family.zip` | root | non tracciato, **non nostro**: non toccarlo | sì |
-| `docs/images/)à'.png` | non tracciato | **non nostro**: non toccarlo | sì |
+| Voci 104–120 | `docs/BACKLOG.md` | 117 OPEN; 116, 118 e 120 DONE ma non ancora viste in gioco | sì |
+| Lettura dell'evento mancante su Era | `docs/DATASOURCES.md` | finale | sì |
+| `addons/Family.zip`, `docs/images/)à'.png` | non tracciati | **non nostri**: non toccarli | sì |
 
 ## Regole di lavoro concordate in questa chat
 - **Lingua:** con Alberto si parla in italiano. Repository, codice, commit e documenti sono in inglese.
-- **Stile:** risposte concise, e opzioni numerate con una raccomandazione. Alberto risponde con il solo numero: se il numero non corrisponde a nessuna domanda, chiedi di nuovo, non indovinare.
-- **Commit e push:** solo quando lo chiede lui. Il push di `main` non è riservato; il push di un tag `v*` sì.
-- **Riservati (si chiede sempre prima):** licenza, librerie di terzi o nuove fonti dati, riscrittura della storia, rendere pubblico il repository, condivisione accesa di default, tag `v*`, cancellazioni dall'albero, righe `allow` in `~/.config/family/words`.
-- **Comandi del gioco** (`/family …`, `/run …`): mai dentro un blocco bash. Una riga `/run` si conta (con `/run ` sotto i 255 caratteri, L-127), si compila con `luac5.1 -p` e non contiene `_,_` (L-032).
-- **Segnalazioni:** prima il client (L-059) e una lettura, poi la causa.
-- **Un check nuovo** si vede fallire prima della correzione, e la sua mutazione si registra (L-088). L'orologio di una sezione si muove a minuti interi (L-125).
-- **Dove non si scrive:** mai in `/mnt/RemoteBU1`. I file temporanei vanno nella scratchpad della sessione.
+- **Stile delle risposte:** concise, con opzioni numerate e una raccomandazione. Se Alberto risponde con un numero che non corrisponde a nessuna domanda, o in modo ambiguo (oggi «114 pass»), chiedi di nuovo: non indovinare.
+- **Spiegare cosa si sta facendo:** Alberto si è spazientito («che stai aspettando????») durante un run lungo di `mutate.py --changed`. Prima di lanciare un gate lungo, digli in una riga cosa parte e quanto dura.
+- **Commit e push** solo quando li chiede lui. Il tag `v*` è riservato.
+- **Lista dei riservati:** licenza; librerie di terzi o nuove fonti dati; riscrittura della storia; rendere pubblico il repository; condivisione accesa di default; tag `v*`; cancellazioni dall'albero; righe `allow` in `~/.config/family/words`.
+- **Prima di ogni commit:** l'harness del pre-commit e `tools/mutate.py --changed`, lanciati in primo piano e mai attraverso una pipe.
+- **Ogni check nuovo** va visto fallire (con la sua mutazione registrata, L-088). Una sezione dell'harness muove l'orologio a minuti interi (L-125).
+- **Righe `/run` per il gioco:**
+  - mai dentro un blocco bash;
+  - contate, sotto i 255 caratteri compreso `/run `;
+  - compilate con `luac5.1 -p` (file nella scratchpad);
+  - senza `_,_`;
+  - niente `|` letterale (L-035);
+  - una sonda su un evento usa un frame suo, mai la chiave di Family (L-068).
+- **Segnalazioni:** prima chiedi su quale client (L-059), poi fai una lettura, poi cerca la causa.
+- **Mai** scrivere in `/mnt/RemoteBU1`. I file temporanei vanno nella scratchpad.
 
 ## Problemi aperti / dubbi
-- **115:** una lettera più vecchia, con contenuto identico, già nella cassetta può coprire quella nuova. In quel caso la nuova non si vede finché non arriva, ma non viene mai contata due volte. È accettato e scritto nel codice.
-- **Ritardo della posta:** l'ora viene dal racconto di Alberto (Era, oggetti, stesso account), non da una misura. Lettere di soli soldi, account diversi e altri client non sono stati misurati.
-- **Riga DECISIONS della 115:** dice "landed: `docs/BACKLOG.md`" perché è stata scritta prima del codice. DECISIONS è append-only, quindi non va corretta modificandola.
-- **116:** non si sa se un addon può rispondere al dialogo con l'attesa, né su quali client compare.
+- **«None of Serena's 5 characters are online. Nothing was sent.»** compare al login senza un comando (visto due volte su Era). Non è stato chiesto ad Alberto se sia voluto. Va guardato chi lo stampa al login.
+- **Lettura della 120 ogni 2 secondi su una lista enorme** (TBC, 180.000 righe): `ReadPrices` prosegue la lettura a fette già in corso, ma il costo in gioco non è misurato.
+- **Riga *Family Surface …*:** lo strumento `tools/FamilySurface` è ancora installato nel client di Alberto e stampa ogni volta che si apre un mercante.
 
 ## PROSSIMA AZIONE
-Leggi la voce 116 in `docs/BACKLOG.md` e la parte «Posting to one of your own» di `Mail.lua`. Poi prepara per Alberto le letture da fare in gioco, una per client, come righe `/run` contate e compilate. Devono dire due cose: quale dialogo compare inviando a un personaggio dello stesso account su un altro reame o senza reame, e cosa offre già il completamento della casella di invio. Niente codice finché quelle letture non sono tornate.
+Chiedere ad Alberto se fare il push di `main` (2 commit più l'handoff) e quali prove in gioco vuole fare per prime. Consigliare la 120+114 su Era: scansione completa di Auctionator al goblin, poi tooltip dell'Heavy Leather su Billionaire (Orda).
 
 ## Verifica
-1. Per quanto tempo la scansione tiene una lettera in viaggio, e con quali campi la abbina a quella arrivata?
-2. Perché i check della 115 non sono accanto ai check d'invio?
-3. Alberto risponde «2» a una domanda che non ha opzioni numerate: cosa fai?
-4. Il push di `main` va chiesto? E quello di un tag `v*`?
-5. Cosa va letto prima di scrivere codice per la 116?
+1. Perché Family su Era non ha salvato nessun prezzo dalla scansione completa di Auctionator, e cosa fa ora?
+2. Perché la 120 non usa l'hook su `QueryAuctionItems` che era stato proposto?
+3. Cosa fai se Alberto risponde «pass» a una domanda con due letture possibili?
+4. Prima di un commit quali gate servono, e come vanno lanciati?
+5. Quali voci restano da vedere in gioco su Mists?
