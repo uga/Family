@@ -21,6 +21,8 @@
 -- server. And the window sets the gold typed into it only when Send is pressed: with one gold
 -- typed, `GetSendMailMoney` answered nought. So a send of Family's own sets the gold, by the
 -- choice the player made between sending it and asking it on delivery, before it calls `SendMail`.
+-- The dialog itself is put up by the Send button's `OnMouseDown`, not by its `OnClick` (read
+-- 2026-12-05), so for a letter Family takes, both are Family's.
 --
 -- **Only for the family.** A recipient Family does not hold as one of its own or as a member a
 -- linked family shares goes to the window's own Send, dialog and all: that dialog is there for
@@ -210,43 +212,60 @@ end
 -- Sending
 --------------------------------------------------------------------------------------------
 
--- Sends the letter in the window when its recipient is one character of the family, and answers
--- whether it did. Anything it cannot do the way the window would - no subject, a text box it cannot
--- read, a money call missing - answers false, and the window's own Send takes the letter.
-function MailAddress:Send()
+-- What Family would do with the letter in the window: "choose" when its recipient is a name several
+-- family characters share, the letter itself when its recipient is one family character and Family
+-- can send it the way the window would, and nil for anything else - no subject, a text box it cannot
+-- read, a money call missing - which the window's own Send takes.
+local function letterIn()
 	local recipient = box()
-	if not recipient then return false end
+	if not recipient then return nil end
 
-	local candidates = self:Candidates(recipient:GetText())
-	if #candidates > 1 then
+	local candidates = MailAddress:Candidates(recipient:GetText())
+	if #candidates > 1 then return "choose", candidates end
+	if #candidates ~= 1 then return nil end
+
+	local subjectBox, body = _G.SendMailSubjectEditBox, _G.MailEditBox
+	if not subjectBox or not body or type(body.GetInputText) ~= "function" then return nil end
+
+	local subject = trim(subjectBox:GetText())
+	if subject == "" then return nil end
+
+	local copper, set = 0, nil
+	if _G.SendMailMoney then
+		if type(_G.MoneyInputFrame_GetCopper) ~= "function" then return nil end
+		copper = tonumber((Family:TryCall(_G.MoneyInputFrame_GetCopper, _G.SendMailMoney))) or 0
+	end
+	if copper > 0 then
+		local onDelivery = _G.SendMailCODButton and _G.SendMailCODButton:GetChecked()
+		set = onDelivery and _G.SetSendMailCOD or _G.SetSendMailMoney
+		if type(set) ~= "function" then return nil end
+	end
+
+	return { address = candidates[1].address, subject = subject, copper = copper, set = set,
+		body = body }
+end
+
+-- Whether Family takes the letter in the window: sends it, or offers the choice of whom it is for.
+function MailAddress:Takes()
+	return letterIn() ~= nil
+end
+
+-- Sends the letter in the window when its recipient is one character of the family, and answers
+-- whether it did. Several characters of that name are offered instead, and nothing is sent.
+function MailAddress:Send()
+	local letter, candidates = letterIn()
+	if letter == nil then return false end
+	if letter == "choose" then
 		-- Which one is the player's to say; sending to either would be choosing for them.
 		self:OfferChoice(candidates)
 		return true
 	end
-	if #candidates ~= 1 then return false end
 
-	local subjectBox, body = _G.SendMailSubjectEditBox, _G.MailEditBox
-	if not subjectBox or not body or type(body.GetInputText) ~= "function" then return false end
+	if letter.copper > 0 then letter.set(letter.copper) end
 
-	local subject = trim(subjectBox:GetText())
-	if subject == "" then return false end
-
-	local copper = 0
-	if _G.SendMailMoney then
-		if type(_G.MoneyInputFrame_GetCopper) ~= "function" then return false end
-		copper = tonumber((Family:TryCall(_G.MoneyInputFrame_GetCopper, _G.SendMailMoney))) or 0
-	end
-
-	if copper > 0 then
-		local onDelivery = _G.SendMailCODButton and _G.SendMailCODButton:GetChecked()
-		local set = onDelivery and _G.SetSendMailCOD or _G.SetSendMailMoney
-		if type(set) ~= "function" then return false end
-		set(copper)
-	end
-
-	recipient:SetText(candidates[1].address)
+	box():SetText(letter.address)
 	self:HideChoice()
-	_G.SendMail(candidates[1].address, subject, (body:GetInputText()) or "")
+	_G.SendMail(letter.address, letter.subject, (letter.body:GetInputText()) or "")
 	return true
 end
 
@@ -269,6 +288,16 @@ function MailAddress:Install()
 	send:SetScript("OnClick", function(self, ...)
 		if MailAddress:Send() then return end
 		if original then return original(self, ...) end
+	end)
+
+	-- **The dialog is the button's mouse-down, not its click** (read on Era 2026-12-05, backlog
+	-- 116): with `OnMouseDown` and `OnMouseUp` taken off, Send sent with no dialog; with only
+	-- `OnMouseDown` taken off, the same. So a letter Family takes skips the window's own
+	-- mouse-down, and every other letter keeps it, dialog and all.
+	local pressed = send:GetScript("OnMouseDown")
+	send:SetScript("OnMouseDown", function(self, ...)
+		if MailAddress:Takes() then return end
+		if pressed then return pressed(self, ...) end
 	end)
 
 	installed = true

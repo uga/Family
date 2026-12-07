@@ -1,6 +1,6 @@
 name: a family letter is sent without the gold typed in the window
 file: addons/Family_UI/MailAddress.lua
 --- old
-		set(copper)
+	if letter.copper > 0 then letter.set(letter.copper) end
 --- new
-		local _ = set
+

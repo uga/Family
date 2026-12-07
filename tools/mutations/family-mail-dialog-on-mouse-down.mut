@@ -1,0 +1,6 @@
+name: a family letter still runs the window's mouse-down, which puts the dialog up
+file: addons/Family_UI/MailAddress.lua
+--- old
+		if MailAddress:Takes() then return end
+--- new
+		local _ = MailAddress

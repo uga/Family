@@ -1,10 +1,6 @@
 name: a name two family characters share goes to the window instead of offering the choice
 file: addons/Family_UI/MailAddress.lua
 --- old
-	if #candidates > 1 then
-		-- Which one is the player's to say; sending to either would be choosing for them.
-		self:OfferChoice(candidates)
-		return true
-	end
+	if #candidates > 1 then return "choose", candidates end
 --- new
 

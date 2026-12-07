@@ -1,6 +1,6 @@
 name: a family letter with no subject is sent by Family
 file: addons/Family_UI/MailAddress.lua
 --- old
-	if subject == "" then return false end
+	if subject == "" then return nil end
 --- new
 

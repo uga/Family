@@ -21855,8 +21855,10 @@ print("a letter addressed to one of the family")
 	local button = CreateFrame("Button", "SendMailMailButton")
 
 	-- What the window's own Send did, and what Family did instead.
-	local windowSent, sent, moneySet, codSet = 0, {}, {}, {}
+	-- The dialog is the window's mouse-down, not its click (Era, 2026-12-05): counted apart.
+	local windowSent, windowPressed, sent, moneySet, codSet = 0, 0, {}, {}, {}
 	button:SetScript("OnClick", function() windowSent = windowSent + 1 end)
+	button:SetScript("OnMouseDown", function() windowPressed = windowPressed + 1 end)
 	MoneyInputFrame_GetCopper = function(frame) return frame.copper or 0 end
 	SetSendMailMoney = function(copper) moneySet[#moneySet + 1] = copper end
 	SetSendMailCOD = function(copper) codSet[#codSet + 1] = copper end
@@ -21927,20 +21929,28 @@ print("a letter addressed to one of the family")
 	-- Sending
 	----------------------------------------------------------------------------------------
 
+	-- A press as the client delivers it: down, up, then the click.
+	local function press(f)
+		local down, up = f:GetScript("OnMouseDown"), f:GetScript("OnMouseUp")
+		if down then down(f, "LeftButton") end
+		if up then up(f, "LeftButton") end
+		fireClick(f, "LeftButton")
+	end
+
 	recipient:SetText("Pippo-Mirage Raceway")
 	subject:SetText("Here you go")
 	money.copper = 10000
-	fireClick(button, "LeftButton")
+	press(button)
 	check("a letter to a family character is sent by Family and not by the window, so no dialog",
-		#sent == 1 and windowSent == 0 and sent[1].to == "Pippo-Mirage Raceway"
+		#sent == 1 and windowSent == 0 and windowPressed == 0 and sent[1].to == "Pippo-Mirage Raceway"
 			and sent[1].subject == "Here you go" and sent[1].body == "some words",
-		#sent .. " sent, window " .. windowSent)
+		#sent .. " sent, window " .. windowSent .. ", pressed " .. windowPressed)
 	check("with the gold typed in the window set first, as the window's Send would",
 		#moneySet == 1 and moneySet[1] == 10000 and #codSet == 0, tostring(moneySet[1]))
 
 	sendMoney:SetChecked(false)
 	onDelivery:SetChecked(true)
-	fireClick(button, "LeftButton")
+	press(button)
 	check("and asked on delivery when that is what the window says",
 		#codSet == 1 and codSet[1] == 10000 and #moneySet == 1, tostring(codSet[1]))
 	sendMoney:SetChecked(true)
@@ -21948,21 +21958,25 @@ print("a letter addressed to one of the family")
 
 	money.copper = 0
 	recipient:SetText("Bob")
-	fireClick(button, "LeftButton")
+	press(button)
 	check("a letter to a stranger goes to the window's own Send, dialog and all",
 		windowSent == 1 and #sent == 2, "window " .. windowSent .. ", " .. #sent .. " sent")
+	check("and the window's own mouse-down, which is what puts the dialog up",
+		windowPressed == 1, "pressed " .. windowPressed)
 
 	recipient:SetText("Pippo-Mirage Raceway")
 	subject:SetText("")
-	fireClick(button, "LeftButton")
+	press(button)
 	check("and so does a family letter with no subject, which Family does not write for the player",
 		windowSent == 2 and #sent == 2, "window " .. windowSent)
 
 	subject:SetText("Here you go")
 	recipient:SetText("gina")
-	fireClick(button, "LeftButton")
+	press(button)
 	check("a name two family characters share is sent nowhere: the choice is offered instead",
 		windowSent == 2 and #sent == 2, "window " .. windowSent .. ", " .. #sent .. " sent")
+	check("and with no dialog either, the window's mouse-down left alone",
+		windowPressed == 2, "pressed " .. windowPressed)
 
 	-- Put back: the scan those events asked for, the members, the link, and the window.
 	-- Not MAIL_CLOSED: the mail scanner reads the played member's inbox on it, and later checks

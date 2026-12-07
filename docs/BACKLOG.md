@@ -7850,7 +7850,7 @@ reading the Alliance house they found their Horde price unchanged since 21:00. N
 
 **Found on the way, separate:** backlog 114.
 
-## 114. A long list read at the goblin house is filed under the reader's side — DONE 2026-11-20, not yet seen in game
+## 114. A long list read at the goblin house is filed under the reader's side — DONE 2026-11-20, seen on Era 2026-12-05
 
 **Found in the code while reading for backlog 113, not seen in the game.** `ReadPrices` chooses
 `readingMarket`, but `bigReadTick` files under `market()`, so a long list read at the goblin house goes
@@ -7863,6 +7863,12 @@ never again by a tick. Checks *a loaded list read at the goblin house is filed u
 a side* and *and still there when the auctioneer stops answering partway through it*, both through
 the dispatcher; both were red before the fix. Mutations `big-list-filed-under-the-readers-side` and
 `big-list-asks-the-auctioneer-every-tick`.
+
+**Seen on Era 2026-12-05** (Alberto), with backlog 120: after Auctionator's full scan by Hooga
+(Alliance) at the Pyrewood Village goblin house, Billionaire (Horde) showed Heavy Leather's
+*Auction* line at 22s 25c, *2m ago* - the 44,500 copper for 20 read off that list's rows - and
+Medium Leather's priced in *Made with*. So the prices went under the realm, where the other side
+reads them.
 
 
 ---
@@ -7999,6 +8005,48 @@ rows were text on nothing, over the subject box. **Redrawn the same day** like F
 lists: a tooltip border round an opaque fill, a row lit under the pointer, as wide as the
 recipient box or the longest address. Not yet seen in the game (L-104).
 
+**Seen on Era 2026-12-05, not working** (Alberto's screenshot): the box completed to
+*Eccebombo-Soulseeker*, the money box held 1 copper (which filled the subject *[1 Copper]* by
+itself), Send in the window was clicked, and the dialog *This character might be someone you don't
+know* came up all the same. So either Family's `Send` answered false and passed the letter to the
+window's own, or Family's handler was not the one the button ran; which one is the next reading.
+
+**Read the same day, Era, Milionario:** with the letter as above, `Candidates` answered 1, the
+subject *[1 Copper]*, `MoneyInputFrame_GetCopper` 1 and `MailEditBox.GetInputText` a function;
+with `MailAddress.Send` wrapped to print its answer, Send printed *true*, so Family set the money
+and called `SendMail` itself - and the dialog still came, asking *Really send
+Eccebombo-Soulseeker the following amount? 1c*. Accepted, the client then refused the letter: mail
+cannot go to that realm. The direct `SendMail` read on 2026-12-03 that showed no dialog carried no
+money. So the dialog may belong to money sent to somebody the client does not know, through
+`SendMail` itself, rather than to the window's button; that is what the next reading separates.
+
+**It does not, Era the same day:** `SetSendMailMoney(1) SendMail(<family character>-<realm>, ...)`
+from a `/run` line sent the letter with **no dialog**; the same recipient through the window, no
+money, a subject typed, Send clicked, **showed it**. So the dialog is neither the money's nor
+`SendMail`'s, and with Family's `Send` answering true it still comes from something the click
+runs besides Family's handler. Which frame it is, is the next reading.
+
+**Read the same day, Era:** the Send button carries `OnClick`, `OnMouseDown` and `OnMouseUp`, no
+`PreClick` or `PostClick`; and `MailAddress:Send()` called from a `/run` line, the window filled,
+no money, answered true with **no dialog**. So the dialog comes with the click and not with
+anything Family's `Send` does.
+
+**And with the button's `OnMouseDown` and `OnMouseUp` set to nil** (until `/reload`), Send
+clicked, the letter went **with no dialog**. So the dialog is put up by one of those two handlers,
+not by `OnClick` - which is why replacing `OnClick` never reached it.
+With `OnMouseDown` alone set to nil, the same: no dialog. So it is `OnMouseDown`.
+
+**Fixed 2026-12-05:** Family also replaces the Send button's `OnMouseDown`, and skips the window's
+own for a letter Family takes - one family character with a subject and money it can read, or a
+name several share, where the choice is offered - and runs it for every other letter. The harness
+presses the button as the client does, down, up and click; two checks, mutations
+`family-mail-dialog-on-mouse-down` and `family-mail-takes-every-mouse-down`, both caught, and four
+older ones re-anchored. **To see in the game, on Era:** Send to a family character on another
+realm, with and without money, and no dialog; Send to a stranger, and the dialog.
+
+**Also seen:** Family offered *Eccebombo-Soulseeker*, and the client refused the letter to that
+realm; whether Soulseeker is a realm Era post cannot reach from Milionario's, and why, is not read.
+
 ---
 
 ## 117. Shift-click an item in Family to put its link in chat — OPEN 2026-11-30
@@ -8067,7 +8115,7 @@ Activity page as Okkio's: *Mail 1, In post 1, 29d 23h*, from Milionario, with it
 
 ---
 
-## 120. A whole-house scan at the goblin auctioneer on Era wrote no price at all — DONE 2026-12-05, not yet seen in game
+## 120. A whole-house scan at the goblin auctioneer on Era wrote no price at all — DONE 2026-12-05, seen on Era 2026-12-05
 
 **Seen on Era 2026-12-05** (Alberto), checking backlog 114: Hooga (Alliance, Pyrewood Village)
 ran Auctionator's full scan at the goblin house, whose list held Heavy Leather; a Horde character
@@ -8119,3 +8167,11 @@ not described yet are read again once it has. Three checks in *a list that arriv
 three mutations, `auction-list-*.mut`, all caught. **To see in the game, on Era:** Auctionator's
 full scan at the goblin house, then the Horde character's tooltip on Heavy Leather showing its
 auction price - which is backlog 114's check as well.
+
+**Seen on Era 2026-12-05** (Alberto): the same full scan by Hooga at the goblin house, then
+Billionaire's tooltip on Heavy Leather: *Auction (2m ago) 22s 25c*, the price of the row read by
+hand above, where before the scan there was none for the Horde side. See backlog 114.
+Hooga (Alliance), hovering the same item at the goblin house just after the scan, was shown
+the Alliance house's *(76d ago) 5s 39c*: the own side first and the neutral house only without
+it, as decided for backlog 66. Offered a change to the freshest of the two, Alberto chose to leave
+it as it is.
