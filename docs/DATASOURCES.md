@@ -1579,13 +1579,16 @@ All on **Classic Era**, from Alberto, on his machine with its addons (backlog 11
 - With `hooksecurefunc("StaticPopup_Show", ...)` armed, the dialog printed nothing: it is not shown
   through that global. Which frame it is remains unread.
 - `SendMail(name, subject, body)` called directly sends with **no dialog**.
-- **The dialog is the Send button's `OnMouseDown`**, read 2026-12-05. The button carries `OnClick`,
-  `OnMouseDown` and `OnMouseUp`, and no `PreClick` or `PostClick`. With `OnClick` replaced by
-  Family's, which sent the letter itself, the dialog still came; with `OnMouseDown` and `OnMouseUp`
-  set to nil it did not, and with `OnMouseDown` alone set to nil it did not either. A letter with
-  one copper sent by `SetSendMailMoney(1)` and `SendMail` from a `/run` line showed none, so the
-  money does not bring it. Its wording: *This character might be someone you don't know. Really
-  send <Name-Realm> the following amount?*
+- **Where the dialog comes from is not read; it is not the Send button's mouse handlers**, read
+  2026-12-07, each run after a `/reload`, a family recipient on another realm. With `OnMouseDown`
+  and `OnMouseUp` both set to nil, the window's Send still showed it; with `OnClick` replaced by
+  one that calls `SendMail` itself, it still showed it. `SendMail` from a `/run` line showed none,
+  and straight after it, with no `/reload`, the window's Send to the same recipient showed none
+  either: once a letter has gone to a recipient in a session, the dialog is not shown for them.
+  A run on 2026-12-05 that seemed to tie it to `OnMouseDown` came straight after such a letter.
+  Held down on Send, no dialog; it comes on release. No shown frame `EnumerateFrames` reaches has
+  a region whose text contains *t know*. Its wording: *This character might be someone you don't
+  know. Really send <Name-Realm> the following amount?*
 - With one gold typed and Send not pressed, `GetSendMailMoney()` and `GetSendMailCOD()` answer
   **0**: the window sets the gold only at Send. `MoneyInputFrame_GetCopper(SendMailMoney)` answers
   **10000**, `SendMailSendMoneyButton:GetChecked()` true and `SendMailCODButton:GetChecked()` false;

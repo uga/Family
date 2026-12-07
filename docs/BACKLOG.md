@@ -8047,6 +8047,72 @@ realm, with and without money, and no dialog; Send to a stranger, and the dialog
 **Also seen:** Family offered *Eccebombo-Soulseeker*, and the client refused the letter to that
 realm; whether Soulseeker is a realm Era post cannot reach from Milionario's, and why, is not read.
 
+**The fix, in the game 2026-12-07, Era: it does not work** - the dialog still comes, with money
+and without. Readings the same day:
+- `MailAddress.Takes` is loaded and, wrapped to print, answers *true* when Send is pressed: Family's
+  `OnMouseDown` runs and skips the window's own.
+- With `SetScript` and `HookScript` on the button watched from before the mailbox opened, the only
+  call naming `OnMouseDown` is Family's own (`MailAddress.lua:298`, in `Install`).
+- Held down on Send, no dialog; it comes when the button is released.
+- With only `OnMouseUp` set to nil, the dialog still comes.
+- Frames shown in the `DIALOG` and `FULLSCREEN_DIALOG` strata while it is up do not include it.
+
+So the reading of 2026-12-05 that put it in `OnMouseDown` alone is in doubt: whether a `/reload`
+came between the run with both handlers off and the run with only `OnMouseDown` off was not
+asked, and without one `OnMouseUp` was still off in the second.
+Asked on 2026-12-07, Alberto does not remember, so that reading counts for nothing. With the
+dialog up, no shown frame enumerated by `EnumerateFrames` has a region whose text contains *t
+know*: either the apostrophe is not the ASCII one, or the dialog is a frame the enumeration does
+not reach.
+With Family's `OnMouseDown` in place and `OnMouseUp` set to nil, after a `/reload`, the dialog
+still comes. So the one run without it - both handlers set to nil, 2026-12-05, after a letter had
+just gone to that recipient and with no `/reload` asked for - differs from these in its session as
+well as in its handlers, and may say nothing about the handlers at all.
+
+**Which it does not, Era 2026-12-07, each run after a `/reload`, the same family recipient on
+another realm:** with both `OnMouseDown` and `OnMouseUp` set to nil, Send in the window showed
+the dialog. `SendMail` from a `/run` line, no money, sent with no dialog; straight after, with no
+`/reload`, a second letter from the window to the same recipient, text only, went with **no
+dialog**. So the button's mouse handlers have nothing to do with it, and the fix of 2026-12-05
+stands on a reading this refutes. What the readings hold together: from a fresh session, the
+window's Send shows the dialog even with Family's `OnClick` calling `SendMail` itself, a `/run`
+`SendMail` does not, and once a letter has gone to a recipient the window stops asking for them.
+
+**Taken out 2026-12-07** (Alberto, option 1): Family no longer replaces the Send button's
+`OnMouseDown`; its two checks and mutations went with it. The dialog half of this entry stays open.
+Next readings: every `SetScript` and `HookScript` on the button, any script, watched from before
+the mailbox opens; and `MailAddress:Send()` from a `/run` line in a fresh session.
+
+**And a letter may go twice.** Asked whether accepting the dialog, after Family's `OnClick` had
+already sent the letter, delivered two, Alberto, 2026-12-07: *it seems so*. That fits the dialog
+belonging to something else the click runs, whose Accept sends the letter again.
+
+**From the other side, Era 2026-12-07:** Alberto logged the recipient of those test letters, took
+them from the mailbox, and sent 1 copper back to the character they came from: the box was
+completed with that character's realm and the letter went with **no dialog**. So a recipient
+who has written to you, or whose letters you have taken, is not asked about - in that session at
+least; whether it lasts across a `/reload` was not read.
+The test letters had gone from Milionario (Pyrewood Village) to Hooga (Nethergarde Keep), and
+the letter back was Hooga's to Milionario. Then, the same session, Hooga sent 1 copper to Deiana
+(Pyrewood Village), with whom nothing had been exchanged that session: **no dialog** either. So
+the dialog is not about having exchanged letters; from Hooga to Pyrewood Village it does not
+come, from Milionario to Hooga it does, and what tells the two directions apart is not read.
+Every reading of 2026-12-07 ran the client on commit `87477e3`, with Family's `OnMouseDown`
+in place, in both directions alike.
+Hooga, read the same day: `C_FriendList` a table, `GetNumFriends` a function, no friend listed,
+and no guild (Alberto). So a recipient being the sender's friend or guildmate is not what spares
+Hooga's letters the dialog.
+Levels, from Alberto: Hooga 8, Milionario 1, Deiana 60. The dialog came on every letter
+Milionario sent through the window, to Hooga (8) and to Eccebombo-Soulseeker, and on none Hooga
+sent, to Milionario (1) or to Deiana (60). So the recipient's level does not explain it - a
+level-1 recipient was not asked about and a level-8 one was - and the sender's might: the one
+sender who drew it is level 1. Not yet read: a letter from Deiana to Hooga.
+**Read next, Era 2026-12-07, client still on `87477e3`:** Milionario, logged in again, sent to
+Hooga with no dialog. Deiana (60) to Hooga through the window: text only, **no dialog**; 1 copper
+alone, **the dialog**. So the sender's level does not explain it either, and money does, at least
+from Deiana - while a `/run` `SetSendMailMoney(1)` and `SendMail` from Milionario on 2026-12-05
+showed none. Milionario's letter was text only (Alberto).
+
 ---
 
 ## 117. Shift-click an item in Family to put its link in chat — OPEN 2026-11-30

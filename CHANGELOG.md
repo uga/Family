@@ -31,10 +31,10 @@ is a decision rather than an afternoon of archaeology.
 
 ### Mail
 
-- **Mail to your other characters and to a linked family's goes out without the three-second
-  question.** Type a name in the recipient box and Family adds the realm; where several characters
-  share the name, it lists them and you choose. Before, a letter to a character on another realm
-  needed the realm typed by hand and waited three seconds on a question about whether you know them.
+- **Mail to your other characters and to a linked family's is addressed with the realm for you.**
+  Type a name in the recipient box and Family adds the realm; where several characters share the
+  name, it lists them and you choose. Before, a letter to a character on another realm needed the
+  realm typed by hand.
 
 - **A letter you send to one of your characters stays in the post until it arrives**, even if
   that character opens their mailbox before then. Before, opening the mailbox during the hour

@@ -116,3 +116,5 @@ the rows that cite another row or call themselves a correction, and from no othe
   The five a file and thirty a session count decisions as well as lessons, a file's five taken one of each in turn.
 - D-2026-10-15-890482 → D-2026-10-15-31355b (in part)
   A session is told sixty lessons and decisions together, not thirty.
+- D-2026-12-05-f2dd10 → D-2026-12-07-458bcd
+  The dialog is not the Send button's mouse-down; taking that handler did nothing.

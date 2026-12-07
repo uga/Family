@@ -1,6 +1,0 @@
-name: every letter skips the window's mouse-down, a stranger's dialog included
-file: addons/Family_UI/MailAddress.lua
---- old
-		if MailAddress:Takes() then return end
---- new
-		if true then return end

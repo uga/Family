@@ -21855,10 +21855,8 @@ print("a letter addressed to one of the family")
 	local button = CreateFrame("Button", "SendMailMailButton")
 
 	-- What the window's own Send did, and what Family did instead.
-	-- The dialog is the window's mouse-down, not its click (Era, 2026-12-05): counted apart.
-	local windowSent, windowPressed, sent, moneySet, codSet = 0, 0, {}, {}, {}
+	local windowSent, sent, moneySet, codSet = 0, {}, {}, {}
 	button:SetScript("OnClick", function() windowSent = windowSent + 1 end)
-	button:SetScript("OnMouseDown", function() windowPressed = windowPressed + 1 end)
 	MoneyInputFrame_GetCopper = function(frame) return frame.copper or 0 end
 	SetSendMailMoney = function(copper) moneySet[#moneySet + 1] = copper end
 	SetSendMailCOD = function(copper) codSet[#codSet + 1] = copper end
@@ -21942,9 +21940,9 @@ print("a letter addressed to one of the family")
 	money.copper = 10000
 	press(button)
 	check("a letter to a family character is sent by Family and not by the window, so no dialog",
-		#sent == 1 and windowSent == 0 and windowPressed == 0 and sent[1].to == "Pippo-Mirage Raceway"
+		#sent == 1 and windowSent == 0 and sent[1].to == "Pippo-Mirage Raceway"
 			and sent[1].subject == "Here you go" and sent[1].body == "some words",
-		#sent .. " sent, window " .. windowSent .. ", pressed " .. windowPressed)
+		#sent .. " sent, window " .. windowSent)
 	check("with the gold typed in the window set first, as the window's Send would",
 		#moneySet == 1 and moneySet[1] == 10000 and #codSet == 0, tostring(moneySet[1]))
 
@@ -21961,8 +21959,6 @@ print("a letter addressed to one of the family")
 	press(button)
 	check("a letter to a stranger goes to the window's own Send, dialog and all",
 		windowSent == 1 and #sent == 2, "window " .. windowSent .. ", " .. #sent .. " sent")
-	check("and the window's own mouse-down, which is what puts the dialog up",
-		windowPressed == 1, "pressed " .. windowPressed)
 
 	recipient:SetText("Pippo-Mirage Raceway")
 	subject:SetText("")
@@ -21975,8 +21971,6 @@ print("a letter addressed to one of the family")
 	press(button)
 	check("a name two family characters share is sent nowhere: the choice is offered instead",
 		windowSent == 2 and #sent == 2, "window " .. windowSent .. ", " .. #sent .. " sent")
-	check("and with no dialog either, the window's mouse-down left alone",
-		windowPressed == 2, "pressed " .. windowPressed)
 
 	-- Put back: the scan those events asked for, the members, the link, and the window.
 	-- Not MAIL_CLOSED: the mail scanner reads the played member's inbox on it, and later checks

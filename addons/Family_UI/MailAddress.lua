@@ -21,8 +21,9 @@
 -- server. And the window sets the gold typed into it only when Send is pressed: with one gold
 -- typed, `GetSendMailMoney` answered nought. So a send of Family's own sets the gold, by the
 -- choice the player made between sending it and asking it on delivery, before it calls `SendMail`.
--- The dialog itself is put up by the Send button's `OnMouseDown`, not by its `OnClick` (read
--- 2026-12-05), so for a letter Family takes, both are Family's.
+-- **Which does not keep the dialog away** (read on Era 2026-12-07, backlog 116): from a fresh
+-- session the window's Send shows it even when this file's `OnClick` sends the letter itself. Where
+-- it comes from is not yet read.
 --
 -- **Only for the family.** A recipient Family does not hold as one of its own or as a member a
 -- linked family shares goes to the window's own Send, dialog and all: that dialog is there for
@@ -245,11 +246,6 @@ local function letterIn()
 		body = body }
 end
 
--- Whether Family takes the letter in the window: sends it, or offers the choice of whom it is for.
-function MailAddress:Takes()
-	return letterIn() ~= nil
-end
-
 -- Sends the letter in the window when its recipient is one character of the family, and answers
 -- whether it did. Several characters of that name are offered instead, and nothing is sent.
 function MailAddress:Send()
@@ -288,16 +284,6 @@ function MailAddress:Install()
 	send:SetScript("OnClick", function(self, ...)
 		if MailAddress:Send() then return end
 		if original then return original(self, ...) end
-	end)
-
-	-- **The dialog is the button's mouse-down, not its click** (read on Era 2026-12-05, backlog
-	-- 116): with `OnMouseDown` and `OnMouseUp` taken off, Send sent with no dialog; with only
-	-- `OnMouseDown` taken off, the same. So a letter Family takes skips the window's own
-	-- mouse-down, and every other letter keeps it, dialog and all.
-	local pressed = send:GetScript("OnMouseDown")
-	send:SetScript("OnMouseDown", function(self, ...)
-		if MailAddress:Takes() then return end
-		if pressed then return pressed(self, ...) end
 	end)
 
 	installed = true
