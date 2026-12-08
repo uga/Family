@@ -8163,7 +8163,7 @@ recipient, whether the letter had money and whether the session was fresh.
 
 ---
 
-## 117. Shift-click an item in Family to put its link in chat — DONE 2026-12-08, not yet seen in game
+## 117. Shift-click an item in Family to put its link in chat — DONE 2026-12-08, seen on Era, Burning Crusade and Mists 2026-12-08
 
 **Asked by Alberto 2026-11-30:** *allow items to be automatically linked in chat directly from the
 Family interface using Shift + click.*
@@ -8196,6 +8196,15 @@ reaches it - a Possessions search, one member's gear sheet, the current member's
 goes red if any kind offered nothing to try; each row must put in its own link, not merely a link.
 Mutations `tools/mutations/chat-link-*.mut`: 10, all caught. Still open: the same `/run` reading on
 Burning Crusade and Mists, then a real Shift-click on each panel.
+**Seen on Era 2026-12-08** (Alberto, deployed from the working tree that day). A `/run` line
+printed `type()` of `ChatEdit_InsertLink`, `ChatEdit_GetActiveWindow`, `GetItemInfo` and
+`Family.UI.LinkToChat`: four times *function*, so the client had this code. Shift-click with the chat box open: a bag slot put its link in and did not open
+the bag; a whole-family Possessions search row; a worn item on one member's gear sheet, without
+opening the game's character window; a recipe row, its product; a material's picture, the
+material and not the product. With the box shut, the bag slot's Shift-click opened the bag.
+**Seen on Burning Crusade and Mists 2026-12-08** (Alberto): the same seven steps on each - a
+`/reload` with `scriptErrors` 1, the same `/run` line, then the five Shift-clicks and the one with
+the box shut - *all pass*.
 
 ---
 
