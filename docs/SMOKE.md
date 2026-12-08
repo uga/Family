@@ -439,6 +439,10 @@ take these with it.
 | v5.2.0 | Era | 31/10/26 | Alberto | Pass |
 | v5.2.0 | Mists | 31/10/26 | Alberto | Pass |
 | v5.2.0 | Midnight | 31/10/26 | Alberto | Pass |
+| v5.3.0 | Anniversary | 8/12/26 | Alberto | Pass |
+| v5.3.0 | Era | 8/12/26 | Alberto | Pass |
+| v5.3.0 | Mists | 8/12/26 | Alberto | Pass |
+| v5.3.0 | Midnight | 8/12/26 | Alberto | Pass |
 
 
 *Client* is `Era`, `Anniversary`, `Mists` or, from 5.0.0, `Midnight`. *Result* is `pass`, or what was not run and

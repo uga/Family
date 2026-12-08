@@ -294,8 +294,18 @@ items to one of your own characters, Family records them against that character 
 the mail row says how many letters are *in the post*. When that character opens their mailbox,
 what is really there replaces the lot. Mail sent to anybody else is not recorded.
 
+**Addressing a letter to one of your characters.** Type a name in the game's recipient box and
+Family adds the realm. When several of your characters, or a linked family's, share the name, it
+lists them and you choose. Only characters the post can reach are offered: your own faction, on
+your realm or one connected to it.
+
 **Hold CTRL and ALT and click an item** in any of these blocks to open the family's list of
 it, as from the game's own bags (§8).
+
+**Shift-click an item to put its link in the chat box**, as from the game's own bags. Open the
+chat box first. It works on any item Family draws: a slot here, a search result (§9), worn gear
+(§7), a recipe or one of its materials (§6). With the chat box shut, the click does what it
+always does.
 
 See §9 for the **Whole family** button.
 

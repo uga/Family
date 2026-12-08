@@ -41,6 +41,12 @@ is a decision rather than an afternoon of archaeology.
   that character opens their mailbox before then. Before, opening the mailbox during the hour
   the game takes to deliver a letter with items made Family forget the letter.
 
+### Item links in chat
+
+- **Shift-click an item in Family to put its link in the chat box**, as you would from your bags:
+  a bag or bank slot, a search result, worn gear, a recipe or one of its materials. Before,
+  Shift-click did nothing there and the item had to be found in the game's own windows.
+
 ### Auction prices
 
 - **A whole auction house loaded at the goblin auctioneer now prices things for both factions**,
@@ -55,12 +61,6 @@ is a decision rather than an afternoon of archaeology.
 
 - **The whole-family reputations page keeps the game's order of headings when one character has
   set a faction inactive.** Before, that heading could move below the others.
-
-### Item links in chat
-
-- **Shift-click an item in Family to put its link in the chat box**, as you would from your bags:
-  a bag or bank slot, a search result, worn gear, a recipe or one of its materials. Before,
-  Shift-click did nothing there and the item had to be found in the game's own windows.
 
 ## 5.2.0 — 2026-10-31
 
