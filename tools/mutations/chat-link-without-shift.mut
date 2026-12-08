@@ -1,0 +1,7 @@
+name: a plain click puts an item's link in the chat
+file: addons/Family_UI/Tooltip.lua
+--- old
+	if not (IsShiftKeyDown and IsShiftKeyDown()) then return false end
+	local link = UI:ChatLinkOf(frame)
+--- new
+	local link = UI:ChatLinkOf(frame)

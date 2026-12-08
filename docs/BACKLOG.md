@@ -8177,6 +8177,18 @@ before a 6-second timer ran out: `ChatEdit_InsertLink`, `ChatEdit_GetActiveWindo
 `ChatEdit_GetActiveWindow()` not nil; `ChatEdit_InsertLink` answered `true` and the box read
 *Say: [Linen Cloth]*. Burning Crusade and Mists are unread.
 
+**Built 2026-12-08, not committed.** `UI:ChatLinkOf` and `UI:LinkToChat` in `Tooltip.lua` ask
+the row's own tooltip resolver for the item (kinds `item`, `itemlink`, `bagslot`, `wornslot`) and
+hand `ChatEdit_InsertLink` the client's link from `GetItemInfo`. `AttachTooltip` links on
+`OnMouseUp` a row with no `OnClick`; the five item rows with a click of their own ask `LinkToChat`
+first (Contents slot and search row, Character gear button, Professions recipe row and reagent).
+The Character list row is left out: nothing writes `itemID` on it, so a guard there could never
+fire (L-086). Harness section *Shift-click on a Family item...* draws each kind the way a player
+reaches it - a Possessions search, one member's gear sheet, the current member's recipes - and
+goes red if any kind offered nothing to try; each row must put in its own link, not merely a link.
+Mutations `tools/mutations/chat-link-*.mut`: 10, all caught. Still open: the same `/run` reading on
+Burning Crusade and Mists, then a real Shift-click on each panel.
+
 ---
 
 ## 118. One character's inactive faction moves its heading down the whole-family page — DONE 2026-12-05, not yet seen in game

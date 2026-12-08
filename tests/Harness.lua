@@ -41458,6 +41458,247 @@ print("CTRL-ALT on a Family slot opens the family's list")
 end)()
 
 print()
+print("Shift-click on a Family item puts its link in the chat box")
+
+-- Backlog 117. Read on Era 2026-12-08: `ChatEdit_InsertLink` answers true and writes the link
+-- into an open chat box. The double answers as that call does, true with a box open and false
+-- with none, and records what it was handed; the link expected is the client's own, from
+-- `GetItemInfo`, not a string Family built.
+;(function()
+	local box = true
+	local inserted = {}
+	local held = { insert = _G.ChatEdit_InsertLink, shift = IsShiftKeyDown,
+		ctrl = IsControlKeyDown, alt = IsAltKeyDown, info = GetItemInfo }
+
+	-- The client's link, in the shape Era's `select(2, GetItemInfo(2589))` drew as *[Linen Cloth]*:
+	-- colour, hyperlink and name, nothing a bare id could be mistaken for.
+	-- An item string is answered with its own fields kept, as the client keeps an enchant.
+	GetItemInfo = function(item)
+		local id = tonumber(item) or tonumber(tostring(item):match("item:(%d+)"))
+		if not id then return nil end
+		local body = type(item) == "string" and item:match("(item:[%d:%-]+)")
+			or ("item:" .. id .. "::::::::60:::::")
+		return "Thing " .. id, "\124cffffffff\124H" .. body .. "\124h[Thing " .. id
+			.. "]\124h\124r", 1, 5
+	end
+	_G.ChatEdit_InsertLink = function(link)
+		if not box then return false end
+		inserted[#inserted + 1] = link
+		return true
+	end
+	local shift = false
+	IsShiftKeyDown = function() return shift end
+	IsControlKeyDown = function() return false end
+	IsAltKeyDown = function() return false end
+
+	-- **A row with a click of its own**: one of this character's bag slots, whose plain click opens
+	-- that bag - the observable half of "the row's own click": a link put in the chat must stop
+	-- it, a refused one must not. Every call the bag can be opened by is recorded.
+	Family.UI:Show()
+	Family.UI:ShowTab("contents")
+	Family.UI:Refresh()
+	local slot
+	for _, f in ipairs(frames) do
+		if f.__shown ~= false and f.block and f.block.where == "bags" and f.itemID
+			and f.memberKey == Family:CurrentMember() and f.__scripts.OnClick then
+			slot = f
+		end
+	end
+	check("a slot in this character's bags, holding an item, is drawn to click", slot ~= nil)
+	local want = slot and select(2, GetItemInfo(slot.itemID))
+
+	local opened = 0
+	local bagCalls = { "OpenBackpack", "CloseBackpack", "OpenBag", "CloseBag", "ToggleBag",
+		"ToggleKeyRing", "OpenAllBags" }
+	local heldBags = {}
+	for _, name in ipairs(bagCalls) do
+		heldBags[name] = _G[name]
+		_G[name] = function() opened = opened + 1 end
+	end
+
+	if slot then fireClick(slot, "LeftButton") end
+	check("a plain click on it opens its bag and puts nothing in the chat",
+		opened > 0 and #inserted == 0, opened .. " bag calls, " .. #inserted .. " inserted")
+
+	opened = 0
+	shift = true
+	if slot then fireClick(slot, "LeftButton") end
+	check("Shift-click with the chat box open puts the client's link for that item in it",
+		#inserted == 1 and inserted[1] == want, tostring(inserted[1]) .. " for " .. tostring(want))
+	check("and the slot's own click is not done as well", opened == 0, opened .. " bag calls")
+
+	box = false
+	if slot then fireClick(slot, "LeftButton") end
+	check("with no chat box open, the slot's own click goes on", opened > 0 and #inserted == 1,
+		opened .. " bag calls, " .. #inserted .. " inserted")
+	box = true
+	for _, name in ipairs(bagCalls) do _G[name] = heldBags[name] end
+	Family.UI:Hide()
+
+	-- **A row with no click of its own** links on the button's release, through the same
+	-- `AttachTooltip` every panel calls; and one that has a click links only there, never twice.
+	local plain = CreateFrame("Button")
+	Family.UI:AttachTooltip(plain, function() return "item", 2589 end)
+	local up = plain.__scripts.OnMouseUp
+	inserted = {}
+	if up then up(plain, "LeftButton") end
+	check("a row with no click of its own links its item on Shift and release",
+		#inserted == 1 and inserted[1] == select(2, GetItemInfo(2589)), tostring(inserted[1]))
+	if up then up(plain, "RightButton") end
+	check("and not on a right button", #inserted == 1, #inserted .. " inserted")
+
+	local own = CreateFrame("Button")
+	Family.UI:AttachTooltip(own, function() return "item", 2589 end)
+	own:SetScript("OnClick", function(self) Family.UI:LinkToChat(self) end)
+	inserted = {}
+	own.__scripts.OnMouseUp(own, "LeftButton")
+	fireClick(own, "LeftButton")
+	check("a row with a click of its own links once, from the click", #inserted == 1,
+		#inserted .. " inserted")
+
+	-- The slot kinds carry the item beside the slot; anything that is not an item links nothing.
+	local held2 = CreateFrame("Button")
+	Family.UI:AttachTooltip(held2, function()
+		return "bagslot", { bag = 0, slot = 1, link = "item:2589:0:0:0", id = 2589 }
+	end)
+	check("a bag slot links the item it holds, by its longer form",
+		Family.UI:ChatLinkOf(held2) == select(2, GetItemInfo("item:2589:0:0:0"))
+			and Family.UI:ChatLinkOf(held2) ~= select(2, GetItemInfo(2589)),
+		tostring(Family.UI:ChatLinkOf(held2)))
+
+	-- **Every row drawn with an item and a click of its own**, on every panel that draws one,
+	-- found by what it is rather than by a list of the panels: each must link on Shift-click.
+	local heldBags2, heldToggle = {}, ToggleCharacter
+	for _, name in ipairs(bagCalls) do heldBags2[name] = _G[name]; _G[name] = noop end
+	ToggleCharacter = noop
+	Family.UI:Show()
+	-- Each view is drawn the way a player reaches it, and counts what it offered: a view that
+	-- offered no item row is a view this check never reached, and that goes red below.
+	--
+	-- **Put back as found.** These views move each panel's member picker and its *Whole family*
+	-- switch, and the sections after this one read both: a picker chosen by hand sticks, and a
+	-- switch is a toggle. Each switch is found by its own name, never by its label, which
+	-- three panels share.
+	local switches = { contents = "FamilyContentsEveryone", character = "FamilyGearWholeFamily",
+		professions = "FamilyProfessionsEveryone" }
+	local function switch(tab)
+		for _, f in ipairs(frames) do
+			if f.__name == switches[tab] then return f end
+		end
+	end
+	local before = {}
+	for tab in pairs(switches) do
+		Family.UI:ShowTab(tab)
+		Family.UI:Refresh()
+		before[tab] = switch(tab) and switch(tab).__highlighted == true
+	end
+	local pickers = {}
+	for _, f in ipairs(frames) do
+		if type(f.Reconcile) == "function" and type(f.Select) == "function" then
+			pickers[#pickers + 1] = { f, f.selected, f.chosen }
+		end
+	end
+
+	-- The search goes through the panel's own door with a word the family's own Linen Cloth
+	-- holds, as the door's own section searches; the index keeps names from earlier sections,
+	-- so this one's "Thing <id>" is not what it finds. The gear is one member's sheet, the
+	-- family grid being a different set of cells; the recipes are the current member's first
+	-- profession with recipes, by the id its record files them under.
+	local function professionWithRecipes()
+		local ids = {}
+		local record = Family.UI:Payload(Family:CurrentMember())
+		for id, prof in pairs(record and record.professions or {}) do
+			if prof.recipes and #prof.recipes > 0 then ids[#ids + 1] = id end
+		end
+		table.sort(ids)
+		return ids[1]
+	end
+	local views = {
+		{ "contents" },
+		{ "search", function() Family.UI:SearchPossessions("Linen") end },
+		{ "gear", function()
+			Family.UI:ShowTab("character")
+			clickButton("Equipped gear")
+			Family.UI:Refresh()
+			local grid = switch("character")
+			if grid and grid.__highlighted then grid.__scripts.OnClick(grid) end
+		end },
+		{ "recipe", function()
+			Family.UI:ShowProfessionFor(Family:CurrentMember(), professionWithRecipes())
+		end },
+		{ "summary", function() Family.UI:ShowTab("summary") end },
+		{ "guild", function() Family.UI:ShowTab("guild") end },
+	}
+	-- Only frames inside Family's window: the loose buttons above are visible too, and one of
+	-- them in every view made each look reached.
+	local function inWindow(f)
+		local at = f
+		while at do
+			if at == Family.UI.window then return true end
+			at = at.GetParent and at:GetParent() or nil
+		end
+		return false
+	end
+	local tried, missed, offered = 0, {}, { reagent = 0 }
+	for _, view in ipairs(views) do
+		local name, open = view[1], view[2]
+		if open then open() else Family.UI:ShowTab(name) end
+		Family.UI:Refresh()
+		offered[name] = 0
+		for _, f in ipairs(frames) do
+			if f.__shown ~= false and f.__familyTooltip and f.__scripts.OnClick and inWindow(f)
+				and f.IsVisible and f:IsVisible() and Family.UI:ChatLinkOf(f) then
+				-- A reagent is the box over a material's picture, inside a recipe row.
+				local kind = name
+				if name == "recipe" and not f.recipeName then kind = "reagent" end
+				tried = tried + 1
+				offered[kind] = offered[kind] + 1
+				-- Its own link, not merely a link: a reagent that handed its click to the row
+				-- put the recipe's link in the chat, which is one link and the wrong one.
+				inserted = {}
+				fireClick(f, "LeftButton")
+				if #inserted ~= 1 or inserted[1] ~= Family.UI:ChatLinkOf(f) then
+					missed[#missed + 1] = kind
+				end
+			end
+		end
+	end
+
+	for _, held in ipairs(pickers) do held[1].selected, held[1].chosen = held[2], held[3] end
+	for tab in pairs(switches) do
+		Family.UI:ShowTab(tab)
+		if tab == "contents" and Family.UI.__searchContents then Family.UI.__searchContents("") end
+		Family.UI:Refresh()
+		local f = switch(tab)
+		if f and (f.__highlighted == true) ~= before[tab] then
+			f.__scripts.OnClick(f)
+			Family.UI:Refresh()
+		end
+	end
+	Family.UI:Hide()
+
+	local counts, unreached = {}, {}
+	for _, kind in ipairs { "contents", "search", "gear", "recipe", "reagent" } do
+		counts[#counts + 1] = kind .. " " .. offered[kind]
+		if offered[kind] == 0 then unreached[#unreached + 1] = kind end
+	end
+	check("every kind of item row with a click of its own is drawn here to be tried",
+		#unreached == 0, table.concat(counts, ", "))
+	for _, name in ipairs(bagCalls) do _G[name] = heldBags2[name] end
+	ToggleCharacter = heldToggle
+	check("every drawn item row with a click of its own links on Shift-click",
+		tried > 0 and #missed == 0, tried .. " tried, missed on " .. table.concat(missed, ", "))
+	local spell = CreateFrame("Button")
+	Family.UI:AttachTooltip(spell, function() return "spell", 2580 end)
+	inserted = {}
+	spell.__scripts.OnMouseUp(spell, "LeftButton")
+	check("and a spell row puts nothing in the chat", #inserted == 0, #inserted .. " inserted")
+
+	_G.ChatEdit_InsertLink, GetItemInfo = held.insert, held.info
+	IsShiftKeyDown, IsControlKeyDown, IsAltKeyDown = held.shift, held.ctrl, held.alt
+end)()
+
+print()
 print("a currency filed under its name joins the column of its id")
 
 -- Reported from play 2026-09-23 on Burning Crusade: two *Honor Points* columns, Tossica's 1,428

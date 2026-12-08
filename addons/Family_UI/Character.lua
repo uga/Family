@@ -779,6 +779,7 @@ local function build(frame)
 
 		button:RegisterForClicks("LeftButtonUp")
 		button:SetScript("OnClick", function(self)
+			if UI:LinkToChat(self) then return end
 			if self.memberKey == Family:CurrentMember() then
 				Family:TryCall(ToggleCharacter, "PaperDollFrame")
 				-- This one really does open a window of the game's own, and it opens it

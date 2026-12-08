@@ -1,0 +1,11 @@
+name: a recipe row's Shift-click does not put its item's link in the chat
+file: addons/Family_UI/Professions.lua
+--- old
+		r:SetScript("OnClick", function(self)
+			if UI:LinkToChat(self) then return end
+
+			-- An archaeology race
+--- new
+		r:SetScript("OnClick", function(self)
+
+			-- An archaeology race

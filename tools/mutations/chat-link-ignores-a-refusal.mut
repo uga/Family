@@ -1,0 +1,7 @@
+name: a chat box that refused the link still stops the row's own click
+file: addons/Family_UI/Tooltip.lua
+--- old
+	return Family:TryCall(_G.ChatEdit_InsertLink, link) and true or false
+--- new
+	Family:TryCall(_G.ChatEdit_InsertLink, link)
+	return true

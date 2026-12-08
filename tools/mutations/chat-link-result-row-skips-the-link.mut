@@ -1,0 +1,7 @@
+name: a Possessions search row's Shift-click does not put its item's link in the chat
+file: addons/Family_UI/Contents.lua
+--- old
+			if UI:LinkToChat(self) then return end
+			if not self.expandBlock then return end
+--- new
+			if not self.expandBlock then return end

@@ -1,0 +1,9 @@
+name: a worn item's Shift-click does not put its link in the chat
+file: addons/Family_UI/Character.lua
+--- old
+		button:SetScript("OnClick", function(self)
+			if UI:LinkToChat(self) then return end
+			if self.memberKey == Family:CurrentMember() then
+--- new
+		button:SetScript("OnClick", function(self)
+			if self.memberKey == Family:CurrentMember() then

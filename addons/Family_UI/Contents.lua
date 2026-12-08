@@ -797,6 +797,8 @@ local function build(frame)
 
 		button:RegisterForClicks("LeftButtonUp")
 		button:SetScript("OnClick", function(self)
+			if UI:LinkToChat(self) then return end
+
 			-- **CTRL-ALT first: the family's list, which the slot's tooltip offers.** Family's
 			-- own buttons never call `HandleModifiedItemClick`, so the hook that answers the
 			-- gesture everywhere else never heard these (`ItemClick.lua`). Asked of Family's
@@ -865,6 +867,7 @@ local function build(frame)
 
 		r:RegisterForClicks("LeftButtonUp")
 		r:SetScript("OnClick", function(self)
+			if UI:LinkToChat(self) then return end
 			if not self.expandBlock then return end
 			UI.__openContents = (UI.__openContents ~= self.expandBlock)
 				and self.expandBlock or nil

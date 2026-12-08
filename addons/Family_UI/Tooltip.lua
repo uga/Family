@@ -2751,9 +2751,57 @@ local function showFor(frame)
 	GameTooltip:Show()
 end
 
+-- **Shift-click puts the item's link in the chat box** (backlog 117), as a bag slot does.
+--
+-- Every row that shows an item says which through the resolver it gave `AttachTooltip`, so the
+-- link is asked of that and not of each panel: the four kinds that are an item, by id, by link or
+-- by the slot holding it. The link handed to the chat is the client's own, from `GetItemInfo`,
+-- because a slot can hold a bare `|Hitem:<id>|h[]|h` that the chat would not send; an item the
+-- client has not loaded yet answers none and the click goes on as an ordinary one.
+-- Read on Era 2026-12-08: `ChatEdit_InsertLink` present, answering true and writing the link into
+-- an open chat box. With no box open it inserts nothing, and the click is the row's own.
+local LINKABLE = { item = true, itemlink = true, bagslot = true, wornslot = true }
+
+function UI:ChatLinkOf(frame)
+	local resolve = frame and frame.__familyTooltip
+	if not resolve then return nil end
+
+	local kind, what = resolve(frame)
+	if not LINKABLE[kind] then return nil end
+	if kind == "bagslot" or kind == "wornslot" then
+		what = type(what) == "table" and (what.link or what.id) or nil
+	end
+	if what == nil then return nil end
+
+	local _, link = Family:ItemInfo(what)
+	if type(link) == "string" and link ~= "" then return link end
+	return nil
+end
+
+-- Whether a click was a Shift-click that put a link in the chat; a row with a click of its own
+-- asks this first and stops there when it answers true.
+function UI:LinkToChat(frame)
+	if not (IsShiftKeyDown and IsShiftKeyDown()) then return false end
+	local link = UI:ChatLinkOf(frame)
+	if not link then return false end
+	return Family:TryCall(_G.ChatEdit_InsertLink, link) and true or false
+end
+
 function UI:AttachTooltip(frame, resolve)
 	frame:EnableMouse(true)
 	frame.__familyTooltip = resolve
+
+	-- A row with no click of its own links on the button's release; one with an `OnClick` asks
+	-- `LinkToChat` there, so that the link and the row's own click are never both done, whichever
+	-- of the two scripts the client runs first.
+	if not frame.__familyChatLink then
+		frame.__familyChatLink = true
+		frame:HookScript("OnMouseUp", function(self, button)
+			if button ~= "LeftButton" then return end
+			if self.GetScript and self:GetScript("OnClick") then return end
+			UI:LinkToChat(self)
+		end)
+	end
 
 	frame:SetScript("OnEnter", function(self)
 		hovered = self

@@ -1,0 +1,5 @@
+name: a reagent's Shift-click does not put its link in the chat
+file: addons/Family_UI/Professions.lua
+--- old
+				if UI:LinkToChat(hit) then return end
+--- new

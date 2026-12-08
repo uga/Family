@@ -1,0 +1,11 @@
+name: a Possessions slot's Shift-click does not put the item's link in the chat
+file: addons/Family_UI/Contents.lua
+--- old
+		button:SetScript("OnClick", function(self)
+			if UI:LinkToChat(self) then return end
+
+			-- **CTRL-ALT first
+--- new
+		button:SetScript("OnClick", function(self)
+
+			-- **CTRL-ALT first

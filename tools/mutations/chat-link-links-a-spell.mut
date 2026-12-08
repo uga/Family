@@ -1,0 +1,6 @@
+name: a spell row puts something in the chat
+file: addons/Family_UI/Tooltip.lua
+--- old
+local LINKABLE = { item = true, itemlink = true, bagslot = true, wornslot = true }
+--- new
+local LINKABLE = { item = true, itemlink = true, bagslot = true, wornslot = true, spell = true }

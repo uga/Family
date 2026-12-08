@@ -1020,6 +1020,8 @@ local function build(frame)
 		r:RegisterForClicks("LeftButtonUp")
 
 		r:SetScript("OnClick", function(self)
+			if UI:LinkToChat(self) then return end
+
 			-- An archaeology race, opened and shut (backlog 104). Kept on the panel, as the
 			-- crafters' fold is, so a pooled row carries none of it.
 			if self.toggleRace then
@@ -1133,6 +1135,7 @@ local function build(frame)
 			hit:Hide()
 			hit:RegisterForClicks("LeftButtonUp")
 			hit:SetScript("OnClick", function()
+				if UI:LinkToChat(hit) then return end
 				local click = r:GetScript("OnClick")
 				if click then click(r) end
 			end)

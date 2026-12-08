@@ -1,0 +1,6 @@
+name: a bag slot links its item by id and loses what its link carries
+file: addons/Family_UI/Tooltip.lua
+--- old
+		what = type(what) == "table" and (what.link or what.id) or nil
+--- new
+		what = type(what) == "table" and what.id or nil
