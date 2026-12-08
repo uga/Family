@@ -7911,7 +7911,7 @@ recipient - what that was is a question of its own, put to Alberto the same day.
 
 ---
 
-## 116. A letter to one of the family on another realm is addressed with that realm — DONE 2026-12-03, not yet seen in game
+## 116. A letter to one of the family on another realm is addressed with that realm — DONE 2026-12-03, seen on Era 2026-12-08
 
 **Asked by Alberto 2026-11-20:** *when sending mail to a family member, typing its name at the
 mailbox will automatically find the Name-Server of the characters from the same family, and
@@ -8152,10 +8152,18 @@ open, as after a letter sent. Beside it, 2026-12-07: Deiana to Hooga, 1 copper t
 window, after a text-only letter to Hooga: the dialog. This session had
 two blocked money `/run` calls to Hooga before the click. Whether the letter went, and once or
 twice, is to be counted on Hooga an hour later.
+**Counted, asked 2026-12-08:** **one** 1 copper letter from Deiana reached Hooga from that Send
+(Alberto). So a letter with money sent through the window by Family goes, and goes once, with no
+dialog that session. Still open: where the dialog that came on Milionario's text-only letters on
+2026-12-05 comes from, and whether it is a client confirmation Family cannot step around.
+**The dialog half closed 2026-12-08 as not reproduced after `87477e3`** (Alberto, option 1): since
+that commit it came once, on 1 copper from Deiana on 2026-12-07, and held the letter rather than
+sending it twice. Its cause is not measured. Reopen it if it is seen again, with the sender, the
+recipient, whether the letter had money and whether the session was fresh.
 
 ---
 
-## 117. Shift-click an item in Family to put its link in chat — OPEN 2026-11-30
+## 117. Shift-click an item in Family to put its link in chat — DONE 2026-12-08, not yet seen in game
 
 **Asked by Alberto 2026-11-30:** *allow items to be automatically linked in chat directly from the
 Family interface using Shift + click.*
