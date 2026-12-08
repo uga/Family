@@ -29,6 +29,11 @@ tools/mutations/a-lane-count-goes-back-in-the-money-column.mut	with the two lane
 tools/mutations/a-lane-counts-everything-held.mut	with the two lanes it was reached by, never the total on its own	vendor prices: one from the client, one learned from merchants
 tools/mutations/a-late-list-is-not-read.mut	a list that lands after the read stopped waiting is read then, and says it came late	reading the newer house whole
 tools/mutations/a-late-list-outlives-the-visit.mut	while one that lands after the auction house was closed is not read	reading the newer house whole
+tools/mutations/a-letter-arrived-is-counted-twice.mut	and once the inbox shows it, it is the inbox's letter and is counted once	the mailbox
+tools/mutations/a-letter-arrived-is-matched-in-order.mut	and once the inbox shows it, it is the inbox's letter and is counted once	the mailbox
+tools/mutations/a-letter-in-the-post-is-kept-for-ever.mut	the recipient's own mailbox replaces the guess when they open it an hour later	mail posted to another member
+tools/mutations/a-letter-in-the-post-is-lost-when-the-mailbox-opens.mut	a letter posted under an hour ago is still in the post when its recipient looks first	the mailbox
+tools/mutations/a-letter-kept-in-the-post-is-not-counted.mut	a letter posted under an hour ago is still in the post when its recipient looks first	the mailbox
 tools/mutations/a-letter-line-has-no-tooltip.mut	a letter line is there to hover	what is in the post
 tools/mutations/a-letter-rides-into-a-member-row.mut	and folded, no line on screen is still carrying a letter	what is in the post
 tools/mutations/a-line-heading-has-no-rank.mut	and an open line opens with its name and rank, a category with its name	what a recipe is made of, beside the recipe
@@ -150,6 +155,9 @@ tools/mutations/armour-spells-first.mut	the skill scan records the best armour l
 tools/mutations/armour-spells-not-asked.mut	with no armour on the skill list, the best armour spell known is the member's own	looks to learn and looks known
 tools/mutations/auction-bound-copy-unmarked.mut	a bound copy in the bags marks its Auction line as the unbound price	vendor prices: one from the client, one learned from merchants
 tools/mutations/auction-bound-slot-unchecked.mut	and a slot that does not hold this item marks nothing	vendor prices: one from the client, one learned from merchants
+tools/mutations/auction-list-clock-outlives-the-window.mut	and once the window is shut nothing more is read	vendor prices: one from the client, one learned from merchants
+tools/mutations/auction-list-is-read-only-on-the-event.mut	a list filled with no event is read while the window is open	vendor prices: one from the client, one learned from merchants
+tools/mutations/auction-list-mark-ignores-the-links.mut	and a list read before the client described it is read again once it has	vendor prices: one from the client, one learned from merchants
 tools/mutations/auction-panel-anchored-to-a-corner.mut	the panel fills a frame the client sized rather than a corner nobody has measured	a Family tab on the auction window
 tools/mutations/auction-panel-stays-up-over-the-browse-list.mut	and clicking one of the client's own takes ours away again	a Family tab on the auction window
 tools/mutations/auction-price-per-lot.mut	and a stack is divided into the price of one	vendor prices: one from the client, one learned from merchants
@@ -179,8 +187,10 @@ tools/mutations/banned-word-sweep-covers-nothing.mut	the sweep covers the tracke
 tools/mutations/banned-word-sweep-never-says-no.mut	the sweep finds a banned word in a made-up file, whatever its case  ->	no word from the list outside the tree appears inside it
 tools/mutations/banned-word-sweep-quotes-everything.mut	the sweep finds a banned word in a made-up file, whatever its case  ->	no word from the list outside the tree appears inside it
 tools/mutations/bid-value-written-with-copper.mut	coins: a bid value is written in gold and silver, with no copper	what the broker and the minimap button say and do
+tools/mutations/big-list-asks-the-auctioneer-every-tick.mut	and still there when the auctioneer stops answering partway through it	vendor prices: one from the client, one learned from merchants
 tools/mutations/big-list-dragged-back-by-a-short-answer.mut	and a short answer that never recovers is given up on rather than left alive	vendor prices: one from the client, one learned from merchants
 tools/mutations/big-list-dropped-by-a-short-answer.mut	a short answer part way through a delivery leaves the read where it was	vendor prices: one from the client, one learned from merchants
+tools/mutations/big-list-filed-under-the-readers-side.mut	a loaded list read at the goblin house is filed under the realm, not a side	vendor prices: one from the client, one learned from merchants
 tools/mutations/big-list-read-in-one-frame.mut	a list far bigger than a page is not walked in the one frame	vendor prices: one from the client, one learned from merchants
 tools/mutations/big-list-restarts-every-update.mut	and another list update carries the same read on rather than restarting it	vendor prices: one from the client, one learned from merchants
 tools/mutations/big-list-restarts-when-it-catches-up.mut	and all of it is read across the frames that follow	vendor prices: one from the client, one learned from merchants
@@ -218,6 +228,16 @@ tools/mutations/caps-midnight-trees-on.mut	this client claims no talent trees, s
 tools/mutations/category-answers-no-criteria-count.mut	and how many criteria it had to ask about, which is what the walk costs	talents on Mists - a different system behind the same panel
 tools/mutations/category-zero-is-asked-for.mut	while a row with no category has no heading, and nothing was asked for it	professions on the fourth pretend client
 tools/mutations/changelog-unreleased-in-workshop-words.mut	and no entry sits above the heading it belongs under	the changelog, as release.sh will cut it
+tools/mutations/chat-link-gear-skips-the-link.mut	every kind of item row with a click of its own is drawn here to be tried	Shift-click on a Family item puts its link in the chat box
+tools/mutations/chat-link-ignores-a-refusal.mut	with no chat box open, the slot's own click goes on	Shift-click on a Family item puts its link in the chat box
+tools/mutations/chat-link-links-a-spell.mut	and a spell row puts nothing in the chat	Shift-click on a Family item puts its link in the chat box
+tools/mutations/chat-link-links-twice.mut	a row with a click of its own links once, from the click	Shift-click on a Family item puts its link in the chat box
+tools/mutations/chat-link-reagent-skips-the-link.mut	every drawn item row with a click of its own links on Shift-click	Shift-click on a Family item puts its link in the chat box
+tools/mutations/chat-link-recipe-row-skips-the-link.mut	every drawn item row with a click of its own links on Shift-click	Shift-click on a Family item puts its link in the chat box
+tools/mutations/chat-link-result-row-skips-the-link.mut	every drawn item row with a click of its own links on Shift-click	Shift-click on a Family item puts its link in the chat box
+tools/mutations/chat-link-slot-by-id.mut	a bag slot links the item it holds, by its longer form	Shift-click on a Family item puts its link in the chat box
+tools/mutations/chat-link-slot-skips-the-link.mut	Shift-click with the chat box open puts the client's link for that item in it	Shift-click on a Family item puts its link in the chat box
+tools/mutations/chat-link-without-shift.mut	a plain click on it opens its bag and puts nothing in the chat	Shift-click on a Family item puts its link in the chat box
 tools/mutations/choosing-waits-for-the-machine.mut	a run with nothing to gate never waits for the machine	the gate run by the mutator
 tools/mutations/chrono-column-on-midnight.mut	and not on Midnight, where the Mount column still is	what the broker and the minimap button say and do
 tools/mutations/chronoboon-midnight-drawn.mut	and not on Midnight, where the Mount column still is	what the broker and the minimap button say and do
@@ -302,6 +322,16 @@ tools/mutations/extras-new-one-arrives-on.mut	an extra nobody has switched is of
 tools/mutations/extras-tab-built-with-the-switch-off.mut	and with it off before the window opens, no tab is built in the first place	a Family tab on the auction window
 tools/mutations/extras-tab-ignores-the-switch.mut	switching the auction extra off takes the tab and the button off the window	a Family tab on the auction window
 tools/mutations/extras-walk-ignores-the-switch.mut	and a walk of the house refuses, naming the switch rather than a fault	Extras: jobs Family is not for, each switched by itself
+tools/mutations/family-mail-box-is-never-completed.mut	the mail window's recipient box is watched once a mailbox has opened	a letter addressed to one of the family
+tools/mutations/family-mail-crosses-factions.mut	while one on the other side, whom the post does not reach, is left as typed	a letter addressed to one of the family
+tools/mutations/family-mail-folds-ascii-only.mut	and one whose name begins with a Cyrillic capital, typed in lower case	a letter addressed to one of the family
+tools/mutations/family-mail-ignores-cash-on-delivery.mut	and asked on delivery when that is what the window says	a letter addressed to one of the family
+tools/mutations/family-mail-leaves-out-linked-families.mut	and so does one a linked family shares	a letter addressed to one of the family
+tools/mutations/family-mail-offers-unreachable-realms.mut	a bare name that is one family character elsewhere gets its realm as the client spells it	a letter addressed to one of the family
+tools/mutations/family-mail-picks-the-first-of-two.mut	a name two family characters share is left as typed	a letter addressed to one of the family
+tools/mutations/family-mail-sends-to-one-of-two.mut	a name two family characters share is sent nowhere: the choice is offered instead	a letter addressed to one of the family
+tools/mutations/family-mail-sends-with-no-subject.mut	and so does a family letter with no subject, which Family does not write for the player	a letter addressed to one of the family
+tools/mutations/family-mail-sends-without-the-gold.mut	with the gold typed in the window set first, as the window's Send would	a letter addressed to one of the family
 tools/mutations/family-order-names-every-comparison.mut	by name, which is the order the search itself answers in	what a recipe is made of, beside the recipe
 tools/mutations/family-recipe-row-picture-is-the-recorded-one.mut	an enchanting recipe that makes a thing wears the thing's picture	what a recipe is made of, beside the recipe
 tools/mutations/flight-style-cell-says-the-whole-aura.mut	and the Mount column says it in the game's own word, what follows the colon	how fast a character can get about
@@ -676,6 +706,7 @@ tools/mutations/rep-midnight-inactive-inverted.mut	a faction the client calls no
 tools/mutations/rep-midnight-inactive-not-read.mut	a faction the client calls not active is recorded inactive, and only that one	reputations on the fourth pretend client
 tools/mutations/rep-nesting-ignored.mut	and the measured ordinary one, under a heading with a standing, files under the heading above it	reputations on the fourth pretend client
 tools/mutations/replay-a-query-carrying-getall.mut	and refuses to send one page of it either	how long a read of the auction house takes
+tools/mutations/reputation-order-taken-from-an-inactive-copy.mut	a member's inactive copy does not move its heading below another on the family page	reputations in the game's order, headings shut, inactive per character
 tools/mutations/reputations-page-ignores-its-room.mut	on a page with room for all of a faction's people none is folded away	the family's reputations, as factions rather than as members
 tools/mutations/resend-sends-only-what-changed.mut	/family wide resend sends every member again, with nothing changed	Update now sends what changed, and resend sends everything
 tools/mutations/rested-away-at-inn-rate.mut	logged out out of doors fills at 5% of a level every 32 hours	rested experience worked forward from the reading
