@@ -29,6 +29,8 @@ is a decision rather than an afternoon of archaeology.
 
 ## Unreleased
 
+## 5.3.0 — 2026-12-08
+
 ### Mail
 
 - **Mail to your other characters and to a linked family's is addressed with the realm for you.**
