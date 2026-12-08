@@ -57,6 +57,21 @@ end
 -- Every family character a letter could go to, ours and those a linked family shares: by name,
 -- with the realm they are on. A character of the other faction is left out, because the post does
 -- not cross between them; one whose faction is not known is kept.
+--
+-- **And one on a realm the post does not reach.** Read on Classic Era 2026-12-05: from Milionario
+-- on Pyrewood Village, Family completed *Eccebombo-Soulseeker* and the client refused the letter,
+-- mail cannot go to that realm. Soulseeker is not in Pyrewood Village's connected group
+-- (DATASOURCES §2, `GetAutoCompleteRealms`), while Nethergarde Keep is, and letters to Hooga there
+-- went. So the realm is asked of `Guild:SameRealmGroup`, the test whispers already use, which
+-- narrows a missing or empty answer to this realm alone. A character whose realm is not known is
+-- kept, as one whose faction is not known is.
+local function reachable(realm)
+	if type(realm) ~= "string" or realm == "" then return true end
+	local here = myRealm()
+	if type(here) ~= "string" or not (Family.Guild and Family.Guild.SameRealmGroup) then return true end
+	return Family.Guild:SameRealmGroup(realm, here)
+end
+
 function MailAddress:Characters()
 	local mine = Family:TryCall(UnitFactionGroup, "player")
 	local found, seen = {}, {}
@@ -67,7 +82,7 @@ function MailAddress:Characters()
 		local faction = meta.faction
 		local sameSide = type(mine) ~= "string" or type(faction) ~= "string" or faction == mine
 
-		if type(name) == "string" and name ~= "" and sameSide then
+		if type(name) == "string" and name ~= "" and sameSide and reachable(realm) then
 			local address = addressOf(name, realm)
 			if not seen[lower(address)] then
 				seen[lower(address)] = true

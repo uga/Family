@@ -1,0 +1,6 @@
+name: a family character on a realm the post does not reach is offered as a recipient
+file: addons/Family_UI/MailAddress.lua
+--- old
+		if type(name) == "string" and name ~= "" and sameSide and reachable(realm) then
+--- new
+		if type(name) == "string" and name ~= "" and sameSide then

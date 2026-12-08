@@ -21833,7 +21833,14 @@ print("a letter addressed to one of the family")
 	local held = {
 		SendMail = SendMail, SetSendMailMoney = SetSendMailMoney, SetSendMailCOD = SetSendMailCOD,
 		MoneyInputFrame_GetCopper = MoneyInputFrame_GetCopper, UnitFactionGroup = UnitFactionGroup,
+		GetAutoCompleteRealms = GetAutoCompleteRealms,
 	}
+
+	-- Played on Fire Maw, connected to the realms the family below lives on and not to
+	-- Soulseeker: the shape Era answered on Pyrewood Village, spelt as the client spells it.
+	GetAutoCompleteRealms = function()
+		return { "FireMaw", "MirageRaceway", "Spineshatter", "NethergardeKeep" }
+	end
 
 	-- Played on the Alliance, said here: the harness has been Horde since an earlier section, and
 	-- which side the post reaches is half of what is being asked.
@@ -21866,9 +21873,12 @@ print("a letter addressed to one of the family")
 	end
 
 	-- Ours on another realm, two of one name, one of the other side, one spelt in Cyrillic, and
-	-- one a linked family shares.
+	-- one a linked family shares; and two on a realm the post does not reach, one of them sharing
+	-- a name with one it does, so that offering it would turn a completion into a choice.
 	local made = {
 		["Pippo-MirageRaceway"] = { name = "Pippo", realm = "Mirage Raceway", faction = "Alliance" },
+		["Pippo-Soulseeker"] = { name = "Pippo", realm = "Soulseeker", faction = "Alliance" },
+		["Lontano-Soulseeker"] = { name = "Lontano", realm = "Soulseeker", faction = "Alliance" },
 		["Gina-MirageRaceway"] = { name = "Gina", realm = "Mirage Raceway", faction = "Alliance" },
 		["Gina-Spineshatter"] = { name = "Gina", realm = "Spineshatter", faction = "Alliance" },
 		["Ostile-MirageRaceway"] = { name = "Ostile", realm = "Mirage Raceway", faction = "Horde" },
@@ -21905,6 +21915,18 @@ print("a letter addressed to one of the family")
 	check("while one on the other side, whom the post does not reach, is left as typed",
 		leave("ostile") == "ostile", tostring(recipient:GetText()))
 	check("and so is a stranger", leave("Bob") == "Bob", tostring(recipient:GetText()))
+	check("and so is one on a realm the post does not reach from here",
+		leave("lontano") == "lontano", tostring(recipient:GetText()))
+	check("and one of those does not make a name shared with a reachable one into a choice",
+		leave("pippo") == "Pippo-Mirage Raceway", tostring(recipient:GetText()))
+
+	-- The client naming no connected realms - Soulseeker's own answer - is this realm alone.
+	GetAutoCompleteRealms = function() return {} end
+	check("with no connected realms, a family character on another realm is left as typed",
+		leave("pippo") == "pippo", tostring(recipient:GetText()))
+	GetAutoCompleteRealms = function()
+		return { "FireMaw", "MirageRaceway", "Spineshatter", "NethergardeKeep" }
+	end
 
 	-- **Two of one name: the player chooses.**
 	check("a name two family characters share is left as typed",

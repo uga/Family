@@ -33,8 +33,9 @@ is a decision rather than an afternoon of archaeology.
 
 - **Mail to your other characters and to a linked family's is addressed with the realm for you.**
   Type a name in the recipient box and Family adds the realm; where several characters share the
-  name, it lists them and you choose. Before, a letter to a character on another realm needed the
-  realm typed by hand.
+  name, it lists them and you choose. Only characters the post can reach are offered: your own
+  faction, on your realm or one connected to it. Before, a letter to a character on another realm
+  needed the realm typed by hand.
 
 - **A letter you send to one of your characters stays in the post until it arrives**, even if
   that character opens their mailbox before then. Before, opening the mailbox during the hour

@@ -8046,6 +8046,12 @@ realm, with and without money, and no dialog; Send to a stranger, and the dialog
 
 **Also seen:** Family offered *Eccebombo-Soulseeker*, and the client refused the letter to that
 realm; whether Soulseeker is a realm Era post cannot reach from Milionario's, and why, is not read.
+**Answered 2026-12-08 from what was already measured:** Soulseeker is not in Pyrewood Village's
+connected group (DATASOURCES §2), and Nethergarde Keep, whose letters went, is. Family now leaves
+out a character on a realm `Guild:SameRealmGroup` does not join to the one played; three checks,
+mutation `family-mail-offers-unreachable-realms`, caught. **To see in the game, on Era:** from
+Milionario, *Eccebombo* typed and the box left: left as typed. **Seen on Era 2026-12-08**
+(Alberto): left as typed, where the build before completed it to *Eccebombo-Soulseeker*.
 
 **The fix, in the game 2026-12-07, Era: it does not work** - the dialog still comes, with money
 and without. Readings the same day:
@@ -8112,6 +8118,40 @@ Hooga with no dialog. Deiana (60) to Hooga through the window: text only, **no d
 alone, **the dialog**. So the sender's level does not explain it either, and money does, at least
 from Deiana - while a `/run` `SetSendMailMoney(1)` and `SendMail` from Milionario on 2026-12-05
 showed none. Milionario's letter was text only (Alberto).
+**Counted an hour later, Era 2026-12-07:** Hooga received the two text-only letters and **no
+letter with money**. For Deiana's 1 copper, Send in the window was pressed, the dialog came, and
+its Accept was not pressed (Alberto). So with Family's `OnClick` calling `SendMail` (client on `87477e3`), a letter with
+money did not go ahead of the dialog: it waits on the dialog, which makes it the client holding
+that `SendMail` rather than a second send. A letter going twice is not seen; what the dialog
+holds without money, from a fresh session, is still the open half.
+**Then, Era 2026-12-07, client on `87477e3` (`MailAddress.Takes` a function), Deiana just logged
+in, no `/reload`:** the recipient box completed by Family to *Hooga-Nethergarde Keep*, no money in
+the window, Send not pressed, a `/run` line printed `SendMail` a function and that address, then
+`SetSendMailMoney(1)` and `SendMail(<box text>, "t", "")`: **no dialog**. Whether the letter went
+is not seen yet; if no 1 copper letter from Deiana reaches Hooga, the missing dialog says nothing.
+Beside it, the window's Send from Deiana with 1 copper, the same day: the dialog.
+**It did not go:** on 2026-12-08 Hooga's mailbox held the two text-only letters and no letter
+*t* with 1 copper (Alberto). So that `/run` reading is void: the `SendMail` sent nothing, and with
+`scriptErrors` not asked for, whether it raised an error is not known.
+**Again, Era 2026-12-08, Deiana from a fresh session, client on `87477e3`, `scriptErrors` 1, a
+frame watching `MAIL_SEND_SUCCESS`, `MAIL_FAILED`, `UI_ERROR_MESSAGE` and `UI_INFO_MESSAGE`:** the
+same `/run` printed `SendMail` a function, *Hooga-Nethergarde Keep*, `GetSendMailMoney` 1, and
+reached its last statement; **no error, none of the four events, no dialog**, and the send window
+stayed filled. So a `SendMail` with money from a `/run` line does nothing anyone can see.
+**With every event watched for 2 seconds around the same `/run`, the same session:** only
+`SEND_MAIL_MONEY_CHANGED` and **`ADDON_ACTION_BLOCKED`**. So the client blocked the call; which
+addon it names and which function was not printed yet.
+Printed with its arguments, the same session: `ADDON_ACTION_BLOCKED`, *\*\*\* ForceTaint_Strong
+\*\*\**, `UNKNOWN()`, and the line ran on to its end. So on Era a `/run` line is forced tainted
+and a `SendMail` carrying money from it is blocked without a word; a text-only `SendMail` from a
+`/run` line went on 2026-12-07. Whether Family's own `SendMail`, from its `OnClick`, is blocked
+the same way when the letter carries money is the next reading.
+**Read, the same session, with `ADDON_ACTION_BLOCKED` still watched:** 1 copper typed in the
+window, Send pressed in the window: **no block, no dialog**, and the window emptied and stayed
+open, as after a letter sent. Beside it, 2026-12-07: Deiana to Hooga, 1 copper through the
+window, after a text-only letter to Hooga: the dialog. This session had
+two blocked money `/run` calls to Hooga before the click. Whether the letter went, and once or
+twice, is to be counted on Hooga an hour later.
 
 ---
 
@@ -8130,6 +8170,12 @@ send.
 Before building: which panels draw an item (enumerated from the code, not from memory, L-204);
 for each, whether it holds a full link or only an id; and on each client, whether
 `ChatEdit_InsertLink` is there and accepts a link while the chat box is open.
+
+**Read on Era 2026-12-08** (Alberto's screenshot), a `/run` line, the chat box opened by hand
+before a 6-second timer ran out: `ChatEdit_InsertLink`, `ChatEdit_GetActiveWindow` and
+`GetItemInfo` all functions; `select(2, GetItemInfo(2589))` a string;
+`ChatEdit_GetActiveWindow()` not nil; `ChatEdit_InsertLink` answered `true` and the box read
+*Say: [Linen Cloth]*. Burning Crusade and Mists are unread.
 
 ---
 
