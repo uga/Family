@@ -8319,7 +8319,7 @@ it as it is.
 
 ---
 
-## 121. One letter arriving empties the rest of the post — DONE 2026-12-20, not yet seen in game
+## 121. One letter arriving empties the rest of the post — DONE 2026-12-20, seen on Era 2026-12-20
 
 **Reported 2026-12-20, on Era, passed on by Alberto:** *when there are several incoming mails and one has
 arrived while the others are still in transit, the entire queue gets reset, and none of the mails
@@ -8350,6 +8350,6 @@ mutations: `a-letter-arrived-answers-at-every-look`, `a-letter-partly-emptied-co
 filled yet, letters left there from before count as new, and one letter alike can be dropped at
 that opening. Whether the client does that is not measured.
 
-**To see in the game, on Era:** three letters with the same item and count to one alt, a few
-minutes apart; the alt opens the mailbox when only the first has arrived, takes it, and the
-Activity page still says two in the post.
+**Seen on Era 2026-12-20** (Alberto), in the live check for 5.4.0, which passed on all four clients. The
+test put to him: two letters alike to one alt, the second half an hour after the first; the alt
+takes the first once it has arrived, and the Activity page still says one in the post.

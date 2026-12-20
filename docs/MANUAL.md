@@ -292,7 +292,8 @@ sent it, when it expires and the money in it.
 **Mail you sent to a member is already there**, before they log in. When you send money or
 items to one of your own characters, Family records them against that character at once, and
 the mail row says how many letters are *in the post*. When that character opens their mailbox,
-what is really there replaces the lot. Mail sent to anybody else is not recorded.
+what is really there replaces the lot, except letters sent in the last hour that have not arrived
+yet: those stay *in the post*. Mail sent to anybody else is not recorded.
 
 **Addressing a letter to one of your characters.** Type a name in the game's recipient box and
 Family adds the realm. When several of your characters, or a linked family's, share the name, it

@@ -76,8 +76,9 @@ as its own icon, with the time left on it.
 
 **Mail recorded as you send it.** Send gold or items to one of your own characters and the
 mail shows against them at once, marked as in the post. When that character opens their
-mailbox, what is really there replaces it. Family also warns you when any member's mail is
-close to being returned or destroyed, whichever character you are playing.
+mailbox, what is really there replaces it, and letters sent in the last hour that have not
+arrived yet stay listed. Family also warns you when any member's mail is close to being returned
+or destroyed, whichever character you are playing.
 
 **Cooldowns that survive logging out.** Family stores the moment a crafting cooldown comes
 ready, so it stays correct however long the game was closed. At login it tells you which
