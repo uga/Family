@@ -1,0 +1,6 @@
+name: a letter partly emptied is taken for one that has just arrived
+file: addons/Family/Scanners/Mail.lua
+--- old
+	return without(changed, remainsOf)
+--- new
+	return changed

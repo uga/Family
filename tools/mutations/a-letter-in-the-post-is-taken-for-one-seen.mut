@@ -1,0 +1,6 @@
+name: a letter still in the post counts as already seen in the inbox
+file: addons/Family/Scanners/Mail.lua
+--- old
+		if not letter.inPost then before[#before + 1] = letter end
+--- new
+		before[#before + 1] = letter

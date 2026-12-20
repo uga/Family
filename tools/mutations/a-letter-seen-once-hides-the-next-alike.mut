@@ -1,0 +1,6 @@
+name: one letter at the last look accounts for every letter like it now
+file: addons/Family/Scanners/Mail.lua
+--- old
+			if match then table.remove(before, match) else left[#left + 1] = letter end
+--- new
+			if not match then left[#left + 1] = letter end

@@ -60,16 +60,61 @@ local function contents(letter)
 	return tostring(tonumber(letter.money) or 0) .. ";" .. table.concat(items, ",")
 end
 
+-- Whether `letter` can be `before` with something taken out of it: the same subject, no more
+-- money, and nothing attached that was not attached then.
+local function remainsOf(letter, before)
+	if letter.subject ~= before.subject then return false end
+	if (tonumber(letter.money) or 0) > (tonumber(before.money) or 0) then return false end
+
+	local held = {}
+	for _, attachment in ipairs(before.attachments or {}) do
+		held[attachment.id] = (held[attachment.id] or 0) + (attachment.count or 1)
+	end
+	for _, attachment in ipairs(letter.attachments or {}) do
+		held[attachment.id] = (held[attachment.id] or 0) - (attachment.count or 1)
+		if held[attachment.id] < 0 then return false end
+	end
+	return true
+end
+
+-- The letters in the inbox that were not there at the last look (backlog 121). The client says
+-- the inbox changed many times in one visit, so a letter that has arrived is read again and
+-- again, and it may answer for a letter in the post only the first time. Letters unchanged since
+-- are paired off first, then those partly emptied.
+local function newlyArrived(previous, inbox)
+	local before = {}
+	for _, letter in ipairs(previous.letters) do
+		if not letter.inPost then before[#before + 1] = letter end
+	end
+
+	local function without(letters, same)
+		local left = {}
+		for _, letter in ipairs(letters) do
+			local match
+			for index, old in ipairs(before) do
+				if same(letter, old) then match = index break end
+			end
+			if match then table.remove(before, match) else left[#left + 1] = letter end
+		end
+		return left
+	end
+
+	local changed = without(inbox, function(letter, old)
+		return letter.subject == old.subject and contents(letter) == contents(old)
+	end)
+	return without(changed, remainsOf)
+end
+
 -- The letters recorded as in the post that the post may still be holding: sent under an hour
--- ago, and with nothing in the inbox carrying the same contents. Each letter in the inbox
--- answers for one kept letter at most. An older letter in the inbox with the same contents
--- answers for it as well, which can only drop one too many, never count one twice.
+-- ago, and with no letter newly in the inbox carrying the same contents. Each new letter answers
+-- for one kept letter at most. One from somebody else with the same contents answers for it as
+-- well, which can only drop one too many, never count one twice.
 local function stillInPost(previous, inbox, now)
 	local kept = {}
 	if type(previous) ~= "table" or type(previous.letters) ~= "table" then return kept end
 
 	local shown = {}
-	for _, letter in ipairs(inbox) do
+	for _, letter in ipairs(newlyArrived(previous, inbox)) do
 		local seen = contents(letter)
 		shown[seen] = (shown[seen] or 0) + 1
 	end

@@ -1,0 +1,6 @@
+name: a letter already in the inbox at the last look answers for another in the post
+file: addons/Family/Scanners/Mail.lua
+--- old
+	for _, letter in ipairs(newlyArrived(previous, inbox)) do
+--- new
+	for _, letter in ipairs(inbox) do

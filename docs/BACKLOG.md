@@ -8316,3 +8316,40 @@ Hooga (Alliance), hovering the same item at the goblin house just after the scan
 the Alliance house's *(76d ago) 5s 39c*: the own side first and the neutral house only without
 it, as decided for backlog 66. Offered a change to the freshest of the two, Alberto chose to leave
 it as it is.
+
+---
+
+## 121. One letter arriving empties the rest of the post — DONE 2026-12-20, not yet seen in game
+
+**Reported 2026-12-20, on Era, passed on by Alberto:** *when there are several incoming mails and one has
+arrived while the others are still in transit, the entire queue gets reset, and none of the mails
+are shown as being in transit anymore.* The screenshot, on the French client: Postière, Mail 0,
+In post none, mailbox seen 22 minutes before.
+
+**Cause, read in `addons/Family/Scanners/Mail.lua` and reproduced in the harness:** the scan runs
+on every `MAIL_INBOX_UPDATE`, and `stillInPost` matched the whole inbox against the post each time.
+A letter that had arrived dropped its own kept copy at the first scan, then one more letter with
+the same money and attachments at each scan after it. Three alike, one arrived: none left in the
+post. A letter partly emptied did the same to one carrying what was left in it.
+
+**The report fits it.** Asked the same day: the letters held the same item, a superior mana potion,
+and the first was sent more than an hour before the second. So the second was still in its hour
+when the first had arrived. Whether the counts were the same was not said.
+
+**A second way to lose a letter, read in the code and not seen:** one is let go of an hour after it
+was sent if the inbox does not show it (decided for backlog 115), so one that passes its hour
+before the client refreshes its inbox is dropped until the next look. Not changed here.
+
+**Built 2026-12-20:** only a letter that was not in the inbox at the last look answers for one in
+the post. A letter is the one seen before when its subject and contents are the same, or when it
+could be that one with something taken out. Five checks in *the mailbox*, through the events; four
+mutations: `a-letter-arrived-answers-at-every-look`, `a-letter-partly-emptied-counts-as-arrived`,
+`a-letter-seen-once-hides-the-next-alike`, `a-letter-in-the-post-is-taken-for-one-seen`.
+
+**What is left of it:** if the scan made as the mailbox opens reads an inbox the client has not
+filled yet, letters left there from before count as new, and one letter alike can be dropped at
+that opening. Whether the client does that is not measured.
+
+**To see in the game, on Era:** three letters with the same item and count to one alt, a few
+minutes apart; the alt opens the mailbox when only the first has arrived, takes it, and the
+Activity page still says two in the post.

@@ -7206,6 +7206,71 @@ do
 	check("and the mailbox is back to what it held before",
 		Family.Database:Meta(key).mailCount == 2 and posted() == 0,
 		tostring(Family.Database:Meta(key).mailCount))
+
+	-- **One letter that has arrived answers for one letter in the post, once** (backlog 121).
+	-- Reported on Era 2026-12-20: several on their way, one arrived, and the rest were forgotten.
+	-- The client says the inbox changed many times in one visit, and each time the one that had
+	-- arrived was matched again, against the next letter like it. So the scan is run repeatedly.
+	local function look(times)
+		for _ = 1, times do
+			fire("MAIL_INBOX_UPDATE")
+			advance(1)
+		end
+	end
+	local function arrived()
+		return { sender = "Someone", subject = "Here you go", money = 12000, cod = 0, days = 30,
+			items = { { 2589, 20 }, { 4306, 5 } } }
+	end
+
+	for _ = 1, 3 do
+		SendMail("Tester", "Here you go", "some words")
+		fire("MAIL_SEND_SUCCESS")
+	end
+	look(1)
+	check("three letters alike are all in the post before any arrives", inPost() == 3,
+		tostring(inPost()))
+
+	INBOX = { heldInbox[1], heldInbox[2], arrived() }
+	look(4)
+	check("one of three letters alike arriving leaves two in the post, however often it is read",
+		inPost() == 2 and posted() == 3, tostring(inPost()) .. ", " .. posted() .. " cop(ies)")
+
+	INBOX = heldInbox
+	look(2)
+	check("and taking it out of the mailbox leaves the two still in the post",
+		inPost() == 2 and posted() == 2, tostring(inPost()) .. ", " .. posted() .. " cop(ies)")
+
+	INBOX = { heldInbox[1], heldInbox[2], arrived() }
+	look(1)
+	INBOX = { heldInbox[1], heldInbox[2], arrived(), arrived() }
+	look(1)
+	check("and each of the others is dropped as it arrives",
+		inPost() == nil and posted() == 2, tostring(inPost()) .. ", " .. posted() .. " cop(ies)")
+
+	-- **A letter emptied by halves is still the letter it was.** What is left in it can be just
+	-- what another letter on its way is carrying, and that is no arrival.
+	INBOX = heldInbox
+	look(1)
+	local fuller = arrived()
+	fuller.items[3] = { 7909, 1 }
+	INBOX = { heldInbox[1], heldInbox[2], fuller }
+	look(1)
+	SendMail("Tester", "Here you go", "some words")
+	fire("MAIL_SEND_SUCCESS")
+	INBOX = { heldInbox[1], heldInbox[2], arrived() }
+	look(2)
+	check("a letter partly emptied does not answer for one still in the post", inPost() == 1,
+		tostring(inPost()))
+
+	INBOX = { heldInbox[1], heldInbox[2], arrived(), arrived() }
+	look(1)
+	INBOX = heldInbox
+	look(1)
+	-- Fifteen looks of a second above, so the frame clock moves by a whole minute (L-125).
+	advance(45)
+	check("and the mailbox is back to what it held before once more",
+		Family.Database:Meta(key).mailCount == 2 and inPost() == nil,
+		tostring(Family.Database:Meta(key).mailCount))
 end
 
 print()
