@@ -29,6 +29,8 @@ is a decision rather than an afternoon of archaeology.
 
 ## Unreleased
 
+## 5.4.0 — 2026-12-20
+
 ### Mail
 
 - **Letters still on their way stay listed when another one arrives.** Before, with several
